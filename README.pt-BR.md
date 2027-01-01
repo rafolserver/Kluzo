@@ -52,7 +52,8 @@ Confirme que `android.permission.INTERNET`, `android.permission.ACCESS_LOCAL_NET
 
 ## Arquitetura e Roadmap
 
-Veja [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) para o desenho completo, modelo de segurança, catálogo de capabilities, DSL Compose v1, ponte Termux e roadmap por fases (Fases 0–5).
+- **Especificação técnica:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — desenho completo, modelo de segurança, catálogo de capabilities, DSL Compose v1, ponte Termux e rascunho da Skill.
+- **Plano vivo por fases:** [docs/ROADMAP.md](docs/ROADMAP.md) — o que já foi concluído, checklists pendentes (Fases 0–5) e regras permanentes para qualquer atualização futura.
 
 ## Créditos
 
