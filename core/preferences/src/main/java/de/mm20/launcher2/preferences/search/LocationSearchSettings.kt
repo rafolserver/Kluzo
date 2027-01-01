@@ -142,7 +142,7 @@ class LocationSearchSettings internal constructor(
 }
 
 data class LocationSearchSettingsData(
-    val providers: Set<String> = setOf("openstreetmaps"),
+    val providers: Set<String> = emptySet(),
     val searchRadius: Int = 1500,
     val hideUncategorized: Boolean = true,
     val overpassUrl: String? = null,

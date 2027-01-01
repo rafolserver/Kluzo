@@ -37,6 +37,13 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.Duration.Companion.seconds
 
+private val DisabledHttpWeatherProviders = setOf(
+    BrightSkyProvider.Id,
+    OpenWeatherMapProvider.Id,
+    MetNoProvider.Id,
+    "",
+)
+
 interface WeatherRepository {
     fun getActiveProvider(): Flow<WeatherProviderInfo?>
     fun getProviders(): Flow<List<WeatherProviderInfo>>
@@ -94,7 +101,13 @@ internal class WeatherRepositoryImpl(
             settings.distinctUntilChanged { old, new ->
                 old.withoutUpdateState() == new.withoutUpdateState()
             }.collectLatest {
-                val provider =  WeatherProvider.getInstance(it.provider)
+                if (it.provider in DisabledHttpWeatherProviders) {
+                    val wm = WorkManager.getInstance(context)
+                    wm.cancelUniqueWork("weather")
+                    wm.cancelUniqueWork("weather_update")
+                    return@collectLatest
+                }
+                val provider = WeatherProvider.getInstance(it.provider)
                 val weatherRequest =
                     PeriodicWorkRequestBuilder<WeatherUpdateWorker>(Duration.ofMillis(provider.getUpdateInterval()))
                         .build()
@@ -186,29 +199,8 @@ internal class WeatherRepositoryImpl(
     }
 
     override fun getProviders(): Flow<List<WeatherProviderInfo>> {
+        // Kluzo is 100% offline: only IPC weather providers (Breezy Weather and local plugins) are exposed.
         val providers = mutableListOf<WeatherProviderInfo>()
-        providers.add(
-            WeatherProviderInfo(
-                BrightSkyProvider.Id,
-                context.getString(R.string.provider_brightsky)
-            )
-        )
-        if (OpenWeatherMapProvider.isAvailable(context)) {
-            providers.add(
-                WeatherProviderInfo(
-                    OpenWeatherMapProvider.Id,
-                    context.getString(R.string.provider_openweathermap)
-                )
-            )
-        }
-        if (MetNoProvider.isAvailable(context)) {
-            providers.add(
-                WeatherProviderInfo(
-                    MetNoProvider.Id,
-                    context.getString(R.string.provider_metno)
-                )
-            )
-        }
         if (BreezyWeatherProvider.isAvailable(context)) {
             providers.add(
                 WeatherProviderInfo(
@@ -251,6 +243,10 @@ class WeatherUpdateWorker(
     private suspend fun update(): Result {
         Log.d("WeatherUpdateWorker", "Requesting weather data")
         val settingsData = settings.first()
+        if (settingsData.provider in DisabledHttpWeatherProviders) {
+            Log.d("WeatherUpdateWorker", "Skipping disabled HTTP/empty weather provider in offline mode")
+            return Result.success()
+        }
         val provider = WeatherProvider.getInstance(settingsData.provider)
 
         val updateInterval = provider.getUpdateInterval()

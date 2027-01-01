@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Android SDK 37.2 & build-tools 37.0.0
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0"
+
+      - name: Run unit tests
+        run: ./gradlew :core:base:testDebugUnitTest :data:locations:testDebugUnitTest
+
+      - name: Build Debug & Release APKs
+        run: ./gradlew :app:app:assembleDefaultDebug :app:app:assembleDefaultRelease
+
+      - name: Offline permission & package ID gate (aapt2)
+        run: |
+          set -euo pipefail
+          AAPT2="$ANDROID_HOME/build-tools/37.0.0/aapt2"
+          DEBUG_APK="app/app/build/outputs/apk/default/debug/app-default-debug.apk"
+          RELEASE_APK="app/app/build/outputs/apk/default/release/app-default-release.apk"
+
+          for apk in "$DEBUG_APK" "$RELEASE_APK"; do
+            echo "=== Permissions: $apk ==="
+            PERMS="$("$AAPT2" dump permissions "$apk")"
+            echo "$PERMS"
+            if echo "$PERMS" | grep -qE 'android\.permission\.(INTERNET|ACCESS_LOCAL_NETWORK|ACCESS_NETWORK_STATE)'; then
+              echo "::error::Forbidden network permission detected in $apk"
+              exit 1
+            fi
+          done
+
+          DEBUG_BADGING="$("$AAPT2" dump badging "$DEBUG_APK")"
+          RELEASE_BADGING="$("$AAPT2" dump badging "$RELEASE_APK")"
+          echo "$DEBUG_BADGING" | grep -q "package: name='com.rafol.kluzo.debug'" || {
+            echo "::error::Unexpected debug package name"
+            echo "$DEBUG_BADGING" | head -n 5
+            exit 1
+          }
+          echo "$RELEASE_BADGING" | grep -q "package: name='com.rafol.kluzo'" || {
+            echo "::error::Unexpected release package name"
+            echo "$RELEASE_BADGING" | head -n 5
+            exit 1
+          }
+          echo "Offline permission gate and package ID checks passed."

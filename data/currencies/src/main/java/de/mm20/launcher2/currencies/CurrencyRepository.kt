@@ -109,13 +109,7 @@ class CurrencyRepository(
     }
 
     fun enableCurrencyUpdateWorker() {
-        val currencyWorker =
-            PeriodicWorkRequest.Builder(ExchangeRateWorker::class.java, 60, TimeUnit.MINUTES)
-                .build()
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-            "ExchangeRates",
-            ExistingPeriodicWorkPolicy.KEEP, currencyWorker
-        )
+        disableCurrencyUpdateWorker()
     }
 
     fun disableCurrencyUpdateWorker() {
