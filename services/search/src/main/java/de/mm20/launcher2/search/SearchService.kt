@@ -125,7 +125,7 @@ internal class SearchServiceImpl(
             }
             if (filters.apps) {
                 launch {
-                    appRepository.search(query, filters.allowNetwork)
+                    appRepository.search(query, false)
                         .combine(customAttrResults) { apps, customAttrs ->
                             if (customAttrs.apps != null) apps + customAttrs.apps
                             else apps
@@ -140,7 +140,7 @@ internal class SearchServiceImpl(
             }
             if (filters.shortcuts) {
                 launch {
-                    appShortcutRepository.search(query, filters.allowNetwork)
+                    appShortcutRepository.search(query, false)
                         .combine(customAttrResults) { shortcuts, customAttrs ->
                             if (customAttrs.shortcuts != null) shortcuts + customAttrs.shortcuts
                             else shortcuts
@@ -155,7 +155,7 @@ internal class SearchServiceImpl(
             }
             if (filters.contacts) {
                 launch {
-                    contactRepository.search(query, filters.allowNetwork)
+                    contactRepository.search(query, false)
                         .combine(customAttrResults) { contacts, customAttrs ->
                             if (customAttrs.contacts != null) contacts + customAttrs.contacts
                             else contacts
@@ -170,7 +170,7 @@ internal class SearchServiceImpl(
             }
             if (filters.events) {
                 launch {
-                    calendarRepository.search(query, filters.allowNetwork)
+                    calendarRepository.search(query, false)
                         .combine(customAttrResults) { calendars, customAttrs ->
                             if (customAttrs.calendars != null) calendars + customAttrs.calendars
                             else calendars
@@ -202,41 +202,11 @@ internal class SearchServiceImpl(
                         }
                 }
             }
-            if (filters.websites) {
-                launch {
-                    websiteRepository.search(query, filters.allowNetwork)
-                        .combine(customAttrResults) { websites, customAttrs ->
-                            if (customAttrs.websites != null) websites + customAttrs.websites
-                            else websites
-                        }
-                        .withCustomLabels(customAttributesRepository)
-                        .collectLatest { r ->
-                            results.update {
-                                it.copy(websites = r)
-                            }
-                        }
-                }
-            }
-            if (filters.articles) {
-                launch {
-                    delay(750)
-                    articleRepository.search(query, filters.allowNetwork)
-                        .combine(customAttrResults) { articles, customAttrs ->
-                            if (customAttrs.wikipedia != null) articles + customAttrs.wikipedia
-                            else articles
-                        }
-                        .withCustomLabels(customAttributesRepository)
-                        .collectLatest { r ->
-                            results.update {
-                                it.copy(wikipedia = r)
-                            }
-                        }
-                }
-            }
+            // Kluzo is 100% offline: website and Wikipedia online search providers are disabled.
             if (filters.places) {
                 launch {
                     delay(250)
-                    locationRepository.search(query, filters.allowNetwork)
+                    locationRepository.search(query, false)
                         .combine(customAttrResults) { locations, customAttrs ->
                             if (customAttrs.locations != null) locations + customAttrs.locations
                             else locations
@@ -253,7 +223,7 @@ internal class SearchServiceImpl(
                 launch {
                     fileRepository.search(
                         query,
-                        filters.allowNetwork
+                        false
                     )
                         .combine(customAttrResults) { files, customAttrs ->
                             if (customAttrs.files != null) files + customAttrs.files

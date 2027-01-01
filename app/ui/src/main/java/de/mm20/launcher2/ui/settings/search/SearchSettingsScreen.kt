@@ -247,36 +247,15 @@ fun SearchSettingsScreen() {
                     }
                 )
 
-                PreferenceWithSwitch(
-                    title = stringResource(R.string.preference_search_wikipedia),
-                    summary = stringResource(R.string.preference_search_wikipedia_summary),
-                    icon = R.drawable.wikipedia,
-                    switchValue = wikipedia == true,
-                    onSwitchChanged = {
-                        viewModel.setWikipedia(it)
-                    },
-                    onClick = {
-                        backStack.add(WikipediaSettingsRoute)
-                    }
-                )
-
-                SwitchPreference(
-                    title = stringResource(R.string.preference_search_websites),
-                    summary = stringResource(R.string.preference_search_websites_summary),
-                    icon = R.drawable.public_24px,
-                    value = websites == true,
-                    onValueChanged = {
-                        viewModel.setWebsites(it)
-                    }
-                )
-                GuardedPreference(
-                    locked = hasLocationPermission == false,
-                    onUnlock = {
-                        viewModel.requestLocationPermission(context as AppCompatActivity)
-                    },
-                    description = stringResource(R.string.missing_permission_location_search),
-                ) {
-                    if (hasLocationPlugins != false) {
+                // Kluzo is 100% offline: Wikipedia, Websites, and OSM online location search are hidden.
+                if (hasLocationPlugins == true) {
+                    GuardedPreference(
+                        locked = hasLocationPermission == false,
+                        onUnlock = {
+                            viewModel.requestLocationPermission(context as AppCompatActivity)
+                        },
+                        description = stringResource(R.string.missing_permission_location_search),
+                    ) {
                         Preference(
                             title = stringResource(R.string.preference_search_locations),
                             summary = stringResource(R.string.preference_search_locations_summary),
@@ -285,20 +264,6 @@ fun SearchSettingsScreen() {
                             onClick = {
                                 backStack.add(LocationsSettingsRoute)
                             }
-                        )
-                    } else {
-                        PreferenceWithSwitch(
-                            title = stringResource(R.string.preference_search_locations),
-                            summary = stringResource(R.string.preference_search_locations_summary),
-                            icon = R.drawable.location_on_24px,
-                            onClick = {
-                                backStack.add(LocationsSettingsRoute)
-                            },
-                            switchValue = places == true,
-                            onSwitchChanged = {
-                                viewModel.setPlacesSearch(it)
-                            },
-                            enabled = hasLocationPermission == true,
                         )
                     }
                 }
@@ -414,13 +379,6 @@ fun SearchSettingsScreen() {
                 .padding(16.dp)
                 .navigationBarsPadding()
         ) {
-            AnimatedVisibility(filters.allowNetwork) {
-                SmallMessage(
-                    modifier = Modifier.padding(bottom = 16.dp),
-                    icon = R.drawable.warning_24px,
-                    text = stringResource(R.string.filter_settings_network_warning)
-                )
-            }
             SearchFilters(
                 filters = filters,
                 onFiltersChange = {

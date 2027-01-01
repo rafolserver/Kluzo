@@ -66,11 +66,27 @@ fun FilterBarSettingsScreen() {
         }
     )
 
+    val offlineHiddenItems = remember {
+        setOf(
+            KeyboardFilterBarItem.OnlineResults,
+            KeyboardFilterBarItem.Articles,
+            KeyboardFilterBarItem.Websites,
+            KeyboardFilterBarItem.Places,
+        )
+    }
+    val visibleEntries = remember(offlineHiddenItems) {
+        KeyboardFilterBarItem.entries.filterNot { it in offlineHiddenItems }
+    }
     val enabledItems by viewModel.filterBarItems.collectAsState()
-
-    val disabledItems by remember {
+    val visibleEnabled by remember(enabledItems, offlineHiddenItems) {
         derivedStateOf {
-            KeyboardFilterBarItem.entries.filter { enabledItems?.contains(it) == false }
+            enabledItems?.filterNot { it in offlineHiddenItems }
+        }
+    }
+
+    val disabledItems by remember(visibleEntries, visibleEnabled) {
+        derivedStateOf {
+            visibleEntries.filter { visibleEnabled?.contains(it) == false }
         }
     }
 
@@ -102,7 +118,7 @@ fun FilterBarSettingsScreen() {
             )
         }) {
 
-        if (enabledItems == null) {
+        if (visibleEnabled == null) {
             return@Scaffold
         }
 
@@ -136,10 +152,10 @@ fun FilterBarSettingsScreen() {
                     )
                 }
             }
-            for (i in 0 until KeyboardFilterBarItem.entries.size) {
-                val item = enabledItems!!.getOrNull(i) ?: disabledItems[i - enabledItems!!.size]
-                val prevItem = enabledItems!!.getOrNull(i - 1)
-                    ?: disabledItems.getOrNull(i - enabledItems!!.size - 1)
+            for (i in 0 until visibleEntries.size) {
+                val item = visibleEnabled!!.getOrNull(i) ?: disabledItems[i - visibleEnabled!!.size]
+                val prevItem = visibleEnabled!!.getOrNull(i - 1)
+                    ?: disabledItems.getOrNull(i - visibleEnabled!!.size - 1)
                 if (prevItem != null && prevItem.isCategory != item.isCategory) {
                     item(key = "divider-$i") {
                         HorizontalDivider()
@@ -156,7 +172,7 @@ fun FilterBarSettingsScreen() {
                             SwitchPreference(
                                 title = item.getLabel(context),
                                 icon = item.iconMedium,
-                                value = enabledItems!!.contains(item), onValueChanged = {
+                                value = visibleEnabled!!.contains(item), onValueChanged = {
                                     if (it) {
                                         viewModel.addAction(item)
                                     } else {

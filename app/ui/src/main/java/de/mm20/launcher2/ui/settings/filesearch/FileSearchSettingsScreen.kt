@@ -83,53 +83,7 @@ fun FileSearchSettingsScreen() {
                     )
                 }
 
-                val nextcloud by viewModel.nextcloud.collectAsState()
-                val nextcloudAccount by viewModel.nextcloudAccount
-                GuardedPreference(
-                    locked = nextcloudAccount == null,
-                    onUnlock = {
-                        viewModel.login(context as AppCompatActivity, AccountType.Nextcloud)
-                    },
-                    icon = R.drawable.account_box_24px,
-                    description = stringResource(R.string.no_account_nextcloud),
-                    unlockLabel = stringResource(R.string.connect_account),
-                ) {
-                    SwitchPreference(
-                        title = stringResource(R.string.preference_search_nextcloud),
-                        summary = nextcloudAccount?.let {
-                            stringResource(R.string.preference_search_cloud_summary, it.userName)
-                        } ?: stringResource(R.string.preference_summary_not_logged_in),
-                        value = nextcloud == true && nextcloudAccount != null,
-                        onValueChanged = {
-                            viewModel.setNextcloud(it)
-                        },
-                        enabled = nextcloudAccount != null
-                    )
-                }
-
-                val owncloud by viewModel.owncloud.collectAsState()
-                val owncloudAccount by viewModel.owncloudAccount
-                GuardedPreference(
-                    locked = owncloudAccount == null,
-                    onUnlock = {
-                        viewModel.login(context as AppCompatActivity, AccountType.Owncloud)
-                    },
-                    icon = R.drawable.account_box_24px,
-                    description = stringResource(R.string.no_account_owncloud),
-                    unlockLabel = stringResource(R.string.connect_account),
-                ) {
-                    SwitchPreference(
-                        title = stringResource(R.string.preference_search_owncloud),
-                        summary = owncloudAccount?.let {
-                            stringResource(R.string.preference_search_cloud_summary, it.userName)
-                        } ?: stringResource(R.string.preference_summary_not_logged_in),
-                        value = owncloud == true && owncloudAccount != null,
-                        onValueChanged = {
-                            viewModel.setOwncloud(it)
-                        },
-                        enabled = owncloudAccount != null
-                    )
-                }
+                // Kluzo is 100% offline: Nextcloud and OwnCloud providers are hidden.
 
                 for (plugin in plugins) {
                     val state = plugin.state

@@ -92,13 +92,13 @@ data class LauncherSettingsData internal constructor(
     val calculatorEnabled: Boolean = true,
 
     val unitConverterEnabled: Boolean = true,
-    val unitConverterCurrencies: Boolean = true,
+    val unitConverterCurrencies: Boolean = false,
 
-    val wikipediaSearchEnabled: Boolean = true,
-    val wikipediaSearchImages: Boolean = true,
+    val wikipediaSearchEnabled: Boolean = false,
+    val wikipediaSearchImages: Boolean = false,
     val wikipediaCustomUrl: String? = null,
 
-    val websiteSearchEnabled: Boolean = true,
+    val websiteSearchEnabled: Boolean = false,
 
     val badgesNotifications: Boolean = true,
     val badgesSuspendedApps: Boolean = true,
@@ -163,7 +163,7 @@ data class LauncherSettingsData internal constructor(
 
     val stateTagsMultiline: Boolean = false,
 
-    val weatherProvider: String = "metno",
+    val weatherProvider: String = "",
     val weatherAutoLocation: Boolean = true,
     val weatherLocation: LatLon? = null,
     val weatherLocationName: String? = null,
@@ -173,7 +173,7 @@ data class LauncherSettingsData internal constructor(
 
     @Deprecated("Use locationSearchProviders instead")
     val locationSearchEnabled: Boolean = false,
-    val locationSearchProviders: Set<String> = setOf("openstreetmaps"),
+    val locationSearchProviders: Set<String> = emptySet(),
     val locationSearchRadius: Int = 1500,
     val locationSearchHideUncategorized: Boolean = true,
     val locationSearchOverpassUrl: String? = null,
@@ -185,15 +185,11 @@ data class LauncherSettingsData internal constructor(
     val searchFilter: SearchFilters = SearchFilters(),
     val searchFilterBar: Boolean = true,
     val searchFilterBarItems: List<KeyboardFilterBarItem> = listOf(
-        KeyboardFilterBarItem.OnlineResults,
         KeyboardFilterBarItem.Apps,
         KeyboardFilterBarItem.Shortcuts,
         KeyboardFilterBarItem.Events,
         KeyboardFilterBarItem.Contacts,
         KeyboardFilterBarItem.Files,
-        KeyboardFilterBarItem.Articles,
-        KeyboardFilterBarItem.Websites,
-        KeyboardFilterBarItem.Places,
         KeyboardFilterBarItem.Tools,
         KeyboardFilterBarItem.HiddenResults,
     ),

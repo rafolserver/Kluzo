@@ -1,10 +1,46 @@
+import java.io.StringReader
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
 }
+
+val localKeystoreProps = Properties().apply {
+    val propsText = providers.fileContents(
+        rootProject.layout.projectDirectory.file("keystore.properties")
+    ).asText.orNull
+    if (!propsText.isNullOrBlank()) {
+        load(StringReader(propsText))
+    }
+}
+
+val envKeystoreFile = providers.environmentVariable("KEYSTORE_FILE").orNull
+val envRunnerTemp = providers.environmentVariable("RUNNER_TEMP").orNull
+val releaseStoreFilePath = envKeystoreFile?.takeIf { it.isNotBlank() }
+    ?: localKeystoreProps.getProperty("storeFile")?.takeIf { it.isNotBlank() }
+    ?: envRunnerTemp?.takeIf { it.isNotBlank() }?.let { "$it/keystore/keystore.jks" }
+val releaseStoreFile = releaseStoreFilePath?.let { path ->
+    val candidate = file(path)
+    if (candidate.isAbsolute) candidate else rootProject.file(path)
+}
+val releaseStorePassword = providers.environmentVariable("KEYSTORE_PASSWORD").orNull
+    ?.takeIf { it.isNotBlank() }
+    ?: localKeystoreProps.getProperty("storePassword")?.takeIf { it.isNotBlank() }
+val releaseKeyAlias = providers.environmentVariable("SIGNING_KEY_ALIAS").orNull
+    ?.takeIf { it.isNotBlank() }
+    ?: localKeystoreProps.getProperty("keyAlias")?.takeIf { it.isNotBlank() }
+val releaseKeyPassword = providers.environmentVariable("SIGNING_KEY_PASSWORD").orNull
+    ?.takeIf { it.isNotBlank() }
+    ?: localKeystoreProps.getProperty("keyPassword")?.takeIf { it.isNotBlank() }
+
+val hasReleaseKeystore = releaseStoreFile != null &&
+    releaseStoreFile.isFile &&
+    releaseStorePassword != null &&
+    releaseKeyAlias != null &&
+    releaseKeyPassword != null
 
 android {
     androidResources {
@@ -30,28 +66,37 @@ android {
         }
     }
     defaultConfig {
-        applicationId = "de.mm20.launcher2"
+        applicationId = "com.rafol.kluzo"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = System.getenv("VERSION_CODE_OVERRIDE")?.toIntOrNull() ?: 2026122000
-        versionName = "1.42.2"
+        versionCode = providers.environmentVariable("VERSION_CODE_OVERRIDE").orNull?.toIntOrNull() ?: 2027010101
+        versionName = providers.environmentVariable("VERSION_NAME_OVERRIDE").orNull?.takeIf { it.isNotBlank() } ?: "1.42.2-kluzo.1"
         signingConfig = signingConfigs.getByName("debug")
     }
 
     signingConfigs {
-        create("gh-actions") {
-            storeFile = file("${System.getenv("RUNNER_TEMP")}/keystore/keystore.jks")
-            storePassword = System.getenv("KEYSTORE_PASSWORD")
-            keyAlias = System.getenv("SIGNING_KEY_ALIAS")
-            keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+        if (hasReleaseKeystore) {
+            create("kluzo-release") {
+                storeFile = releaseStoreFile
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
         }
     }
 
     buildTypes {
         release {
-            applicationIdSuffix = ".release"
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = if (hasReleaseKeystore) {
+                signingConfigs.getByName("kluzo-release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
+            ndk {
+                abiFilters += listOf("arm64-v8a")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -60,13 +105,20 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             isDebuggable = true
+            ndk {
+                abiFilters += listOf("arm64-v8a", "x86_64")
+            }
         }
         create("nightly") {
             initWith(getByName("release"))
             matchingFallbacks += "release"
             applicationIdSuffix = ".nightly"
             versionNameSuffix = "-${LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"))}-nightly"
-            signingConfig = signingConfigs.findByName("gh-actions")
+            signingConfig = if (hasReleaseKeystore) {
+                signingConfigs.getByName("kluzo-release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
 
             isMinifyEnabled = true
             isShrinkResources = true

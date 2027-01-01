@@ -61,31 +61,6 @@ fun IntegrationsSettingsScreen() {
         item {
             PreferenceCategory {
                 Preference(
-                    title = stringResource(R.string.preference_nextcloud),
-                    icon = R.drawable.nextcloud,
-                    onClick = {
-                        backStack.add(NextcloudSettingsRoute)
-                    }
-                )
-                Preference(
-                    title = stringResource(R.string.preference_owncloud),
-                    icon = R.drawable.owncloud,
-                    onClick = {
-                        backStack.add(OwncloudSettingsRoute)
-                    }
-                )
-                Preference(
-                    title = stringResource(R.string.preference_search_wikipedia),
-                    icon = R.drawable.wikipedia,
-                    onClick = {
-                        backStack.add(WikipediaSettingsRoute)
-                    }
-                )
-            }
-        }
-        item {
-            PreferenceCategory {
-                Preference(
                     title = stringResource(R.string.preference_tasks_integration),
                     icon = R.drawable.check_24px_sharp,
                     onClick = {
