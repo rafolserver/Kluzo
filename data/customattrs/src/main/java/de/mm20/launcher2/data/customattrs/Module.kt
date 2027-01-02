@@ -5,6 +5,6 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 val customAttrsModule = module {
-    factory<Backupable>(named<CustomAttributesRepository>()) { CustomAttributesRepositoryImpl(get(), get()) }
-    factory<CustomAttributesRepository> { CustomAttributesRepositoryImpl(get(), get()) }
+    single<CustomAttributesRepository> { CustomAttributesRepositoryImpl(get(), get()) }
+    factory<Backupable>(named<CustomAttributesRepository>()) { get<CustomAttributesRepository>() }
 }

@@ -62,4 +62,7 @@ dependencies {
     implementation(project(":core:profiles"))
     implementation(project(":core:crashreporter"))
     implementation(project(":core:ktx"))
+
+    testImplementation(libs.bundles.tests)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

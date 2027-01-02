@@ -13,7 +13,6 @@ import de.mm20.launcher2.events.SystemEventBus
 import de.mm20.launcher2.profiles.Profile
 import de.mm20.launcher2.profiles.ProfileManager
 import de.mm20.launcher2.search.Application
-import de.mm20.launcher2.search.ResultScore
 import de.mm20.launcher2.search.SearchableRepository
 import de.mm20.launcher2.search.StringNormalizer
 import kotlinx.collections.immutable.ImmutableList
@@ -51,7 +50,9 @@ internal class AppRepositoryImpl(
     private val launcherApps =
         context.getSystemService(Context.LAUNCHER_APPS_SERVICE) as LauncherApps
 
-    private val installedApps = MutableStateFlow<List<LauncherApp>>(emptyList())
+    private val searchIndex = AppSearchIndex<LauncherApp>(stringNormalizer)
+
+    private val indexedApps = MutableStateFlow<List<PreNormalizedAppEntry<LauncherApp>>>(emptyList())
 
     private val profiles = profileManager.unlockedProfiles
 
@@ -64,21 +65,21 @@ internal class AppRepositoryImpl(
                     when (event) {
                         is PackagesInvalidationEvent -> {
                             mutex.withLock {
-                                val apps = installedApps.value.toMutableList()
+                                val apps = indexedApps.value.toMutableList()
                                 for (packageName in event.packageNames) {
-                                    apps.removeAll { packageName == it.componentName.packageName && it.user == event.user }
+                                    apps.removeAll { packageName == it.item.componentName.packageName && it.item.user == event.user }
                                     apps.addAll(getApplications(packageName, event.user))
                                 }
-                                installedApps.value = apps
+                                indexedApps.value = apps
                             }
                         }
 
                         is PackageInvalidationEvent -> {
                             mutex.withLock {
-                                val apps = installedApps.value.toMutableList()
-                                apps.removeAll { event.packageName == it.componentName.packageName && it.user == event.user }
+                                val apps = indexedApps.value.toMutableList()
+                                apps.removeAll { event.packageName == it.item.componentName.packageName && it.item.user == event.user }
                                 apps.addAll(getApplications(event.packageName, event.user))
-                                installedApps.value = apps
+                                indexedApps.value = apps
                             }
                         }
 
@@ -106,33 +107,54 @@ internal class AppRepositoryImpl(
 
     private suspend fun addProfile(profile: Profile) {
         mutex.withLock {
-            val apps = installedApps.value.toMutableList()
+            val apps = indexedApps.value.toMutableList()
             apps.addAll(getApplications(null, profile.userHandle))
-            installedApps.value = apps
+            indexedApps.value = apps
         }
     }
 
     private fun removeProfile(profile: Profile) {
         scope.launch {
             mutex.withLock {
-                val apps = installedApps.value.toMutableList()
-                apps.removeAll { it.user == profile.userHandle }
-                installedApps.value = apps
+                val apps = indexedApps.value.toMutableList()
+                apps.removeAll { it.item.user == profile.userHandle }
+                indexedApps.value = apps
             }
         }
     }
 
-    private fun getApplications(packageName: String?, userHandle: UserHandle): List<LauncherApp> {
+    private fun getApplications(
+        packageName: String?,
+        userHandle: UserHandle,
+    ): List<PreNormalizedAppEntry<LauncherApp>> {
         if (packageName == context.packageName) return emptyList()
 
         return try {
             launcherApps.getActivityList(packageName, userHandle)
                 .mapNotNull { getApplication(it) }
+                .map { toIndexedEntry(it) }
         } catch (e: SecurityException) {
             emptyList()
         }
     }
 
+    private fun toIndexedEntry(app: LauncherApp): PreNormalizedAppEntry<LauncherApp> {
+        val aliases = AppKeywordExtractor.extractAliases(
+            className = app.componentName.className,
+            targetActivity = app.targetActivity,
+            labelOverride = app.labelOverride,
+        )
+        val keywords = AppKeywordExtractor.extractKeywords(
+            packageName = app.componentName.packageName,
+            label = app.label,
+        )
+        return searchIndex.createEntry(
+            item = app,
+            label = app.label,
+            aliases = aliases,
+            keywords = keywords,
+        )
+    }
 
     private fun getApplication(
         launcherActivityInfo: LauncherActivityInfo
@@ -148,46 +170,32 @@ internal class AppRepositoryImpl(
         packageName: String,
         user: UserHandle,
     ): Flow<Application?> {
-        return installedApps.map {
-            it.firstOrNull {
-                it.componentName.packageName == packageName && it.user == user
-            }
+        return indexedApps.map { entries ->
+            entries.firstOrNull {
+                it.item.componentName.packageName == packageName && it.item.user == user
+            }?.item
         }
     }
 
     override fun findMany(): Flow<ImmutableList<Application>> {
-        return installedApps.map { it.toImmutableList() }
+        return indexedApps.map { entries -> entries.map { it.item }.toImmutableList() }
     }
 
     override fun search(query: String, allowNetwork: Boolean): Flow<ImmutableList<LauncherApp>> {
-        val normalizedQuery = stringNormalizer.normalize(query)
-
-        return installedApps.map { apps ->
+        return indexedApps.map { entries ->
             withContext(Dispatchers.Default) {
-                val normalizerId = stringNormalizer.id
                 val appResults = mutableListOf<LauncherApp>()
                 if (query.isEmpty()) {
-                    appResults.addAll(apps)
+                    appResults.addAll(entries.map { it.item })
                 } else {
-                    appResults.addAll(apps.mapNotNull { app ->
-                        val cachedLabel = app.cachedNormalizerResult
-                        val score = ResultScore.from(
-                            query = normalizedQuery,
-                            primaryFields = listOf(
-                                if (cachedLabel?.first == normalizerId) {
-                                    cachedLabel.second
-                                } else {
-                                    stringNormalizer.normalize(app.label).also {
-                                        app.cachedNormalizerResult = normalizerId to it
-                                    }
-                                }
-                            ),
-                        )
-                        if (score.score < 0.8f) return@mapNotNull null
-                        app.copy(
-                            score = score
-                        )
-                    })
+                    val refreshed = searchIndex.refreshIfNormalizerChanged(entries)
+                    if (refreshed !== entries) {
+                        indexedApps.compareAndSet(entries, refreshed)
+                    }
+                    appResults.addAll(
+                        searchIndex.scoreEntries(refreshed, query)
+                            .map { (app, score) -> app.copy(score = score) }
+                    )
 
                     val componentName = ComponentName.unflattenFromString(query)
                     getActivityByComponentName(componentName)?.let { appResults.add(it) }

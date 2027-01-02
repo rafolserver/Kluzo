@@ -38,7 +38,9 @@ import de.mm20.launcher2.preferences.preferencesModule
 import de.mm20.launcher2.profiles.profilesModule
 import de.mm20.launcher2.searchactions.searchActionsModule
 import de.mm20.launcher2.services.favorites.favoritesModule
+import de.mm20.launcher2.services.shizuku.shizukuModule
 import de.mm20.launcher2.services.tags.servicesTagsModule
+import de.mm20.launcher2.services.termux.termuxModule
 import de.mm20.launcher2.services.widgets.widgetsServiceModule
 import de.mm20.launcher2.themes.themesModule
 import de.mm20.launcher2.weather.weatherModule
@@ -102,6 +104,8 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
                     profilesModule,
                     i18nDataModule,
                     feedModule,
+                    shizukuModule,
+                    termuxModule,
                 )
             )
         }

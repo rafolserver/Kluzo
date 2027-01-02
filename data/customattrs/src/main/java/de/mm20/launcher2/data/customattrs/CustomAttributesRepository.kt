@@ -13,15 +13,18 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import org.json.JSONArray
 import org.json.JSONException
 import java.io.File
 
 interface CustomAttributesRepository: Backupable {
+
+    val customLabelsAndTags: StateFlow<CustomLabelsAndTagsSnapshot>
 
     fun search(query: String): Flow<ImmutableList<SavableSearchable>>
 
@@ -49,7 +52,10 @@ internal class CustomAttributesRepositoryImpl(
     private val appDatabase: AppDatabase,
     private val searchableRepository: SavableSearchableRepository
 ) : CustomAttributesRepository {
-    private val scope = CoroutineScope(Job() + Dispatchers.Default)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val cache = CustomAttributesCache(appDatabase.customAttrsDao(), scope)
+
+    override val customLabelsAndTags: StateFlow<CustomLabelsAndTagsSnapshot> = cache.snapshot
 
     override fun getCustomIcon(searchable: SavableSearchable): Flow<CustomIcon?> {
         val dao = appDatabase.customAttrsDao()
@@ -70,26 +76,20 @@ internal class CustomAttributesRepositoryImpl(
     }
 
     override fun getCustomLabels(items: List<SavableSearchable>): Flow<List<CustomLabel>> {
-        if (items.size <= 999) {
-            val dao = appDatabase.customAttrsDao()
-            return dao.getCustomAttributes(items.map { it.key }, CustomAttributeType.Label.value)
-                .map { list ->
-                    list.mapNotNull { CustomAttribute.fromDatabaseEntity(it) as? CustomLabel }
-                }
-        } else {
-            val dao = appDatabase.customAttrsDao()
-            return combine(items.chunked(999).map { chunk ->
-                dao.getCustomAttributes(chunk.map { it.key }, CustomAttributeType.Label.value)
-            }) { results ->
-                results.flatMap { list ->
-                    list.mapNotNull { CustomAttribute.fromDatabaseEntity(it) as? CustomLabel }
+        if (items.isEmpty()) return flowOf(emptyList())
+        val keys = items.mapTo(HashSet(items.size)) { it.key }
+        return customLabelsAndTags
+            .map { snapshot ->
+                keys.mapNotNull { key ->
+                    snapshot.labelsByKey[key]?.let { label -> CustomLabel(key = key, label = label) }
                 }
             }
-        }
+            .distinctUntilChanged()
     }
 
     override fun setCustomLabel(searchable: SavableSearchable, label: String) {
         val dao = appDatabase.customAttrsDao()
+        cache.onSetCustomLabel(searchable.key, label)
         scope.launch {
             searchableRepository.insert(searchable)
             appDatabase.withWriteTransaction {
@@ -106,6 +106,7 @@ internal class CustomAttributesRepositoryImpl(
 
     override fun clearCustomLabel(searchable: SavableSearchable) {
         val dao = appDatabase.customAttrsDao()
+        cache.onClearCustomLabel(searchable.key)
         scope.launch {
             dao.clearCustomAttribute(searchable.key, CustomAttributeType.Label.value)
         }
@@ -113,6 +114,7 @@ internal class CustomAttributesRepositoryImpl(
 
     override fun setTags(searchable: SavableSearchable, tags: List<String>) {
         val dao = appDatabase.customAttrsDao()
+        cache.onSetTags(searchable.key, tags)
         scope.launch {
             searchableRepository.insert(searchable)
             dao.setTags(searchable.key, tags.map {
@@ -146,8 +148,10 @@ internal class CustomAttributesRepositoryImpl(
 
     override fun setItemsForTag(tag: String, items: List<SavableSearchable>): Job {
         val dao = appDatabase.customAttrsDao()
+        val keys = items.map { it.key }
+        cache.onSetItemsForTag(tag, keys)
         return scope.launch {
-            dao.setItemsWithTag(tag, items.map { it.key })
+            dao.setItemsWithTag(tag, keys)
             for (item in items) {
                 searchableRepository.insert(item)
             }
@@ -157,6 +161,7 @@ internal class CustomAttributesRepositoryImpl(
 
     override fun addTag(item: SavableSearchable, tag: String) {
         val dao = appDatabase.customAttrsDao()
+        cache.onAddTag(item.key, tag)
         scope.launch {
             dao.addTag(item.key, tag)
         }
@@ -164,6 +169,7 @@ internal class CustomAttributesRepositoryImpl(
 
     override fun renameTag(oldName: String, newName: String): Job {
         val dao = appDatabase.customAttrsDao()
+        cache.onRenameTag(oldName, newName)
         return scope.launch {
             dao.renameTag(oldName, newName)
         }
@@ -171,6 +177,7 @@ internal class CustomAttributesRepositoryImpl(
 
     override fun deleteTag(tag: String): Job {
         val dao = appDatabase.customAttrsDao()
+        cache.onDeleteTag(tag)
         return scope.launch {
             dao.deleteTag(tag)
         }
@@ -178,16 +185,20 @@ internal class CustomAttributesRepositoryImpl(
 
     override fun search(query: String): Flow<ImmutableList<SavableSearchable>> {
         if (query.isBlank()) {
-            return flow {
-                emit(persistentListOf())
-            }
+            return flowOf(persistentListOf())
         }
-        val dao = appDatabase.customAttrsDao()
-        return dao.search("%$query%").flatMapLatest {
-            searchableRepository.getByKeys(it).map {
-                it.toImmutableList()
+        return customLabelsAndTags
+            .map { it.searchKeys(query) }
+            .distinctUntilChanged()
+            .flatMapLatest { keys ->
+                if (keys.isEmpty()) {
+                    flowOf(persistentListOf())
+                } else {
+                    searchableRepository.getByKeys(keys).map {
+                        it.toImmutableList()
+                    }
+                }
             }
-        }
     }
 
     override suspend fun backup(toDir: File) = withContext(Dispatchers.IO) {

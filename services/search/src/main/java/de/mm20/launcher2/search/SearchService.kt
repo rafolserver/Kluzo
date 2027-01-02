@@ -17,10 +17,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -36,7 +38,7 @@ interface SearchService {
     fun getAllApps(): Flow<AllAppsResults>
 }
 
-internal class SearchServiceImpl(
+internal class SearchServiceImpl private constructor(
     private val appRepository: SearchableRepository<Application>,
     private val appShortcutRepository: SearchableRepository<AppShortcut>,
     private val calendarRepository: SearchableRepository<CalendarEvent>,
@@ -49,8 +51,73 @@ internal class SearchServiceImpl(
     private val websiteRepository: SearchableRepository<Website>,
     private val searchActionService: SearchActionService,
     private val customAttributesRepository: CustomAttributesRepository,
-    private val profileManager: ProfileManager,
+    private val profilesProvider: () -> Flow<List<Profile>>,
+    @Suppress("UNUSED_PARAMETER") marker: Unit,
 ) : SearchService {
+
+    constructor(
+        appRepository: SearchableRepository<Application>,
+        appShortcutRepository: SearchableRepository<AppShortcut>,
+        calendarRepository: SearchableRepository<CalendarEvent>,
+        contactRepository: SearchableRepository<Contact>,
+        fileRepository: SearchableRepository<File>,
+        articleRepository: SearchableRepository<Article>,
+        locationRepository: SearchableRepository<Location>,
+        unitConverterRepository: UnitConverterRepository,
+        calculatorRepository: CalculatorRepository,
+        websiteRepository: SearchableRepository<Website>,
+        searchActionService: SearchActionService,
+        customAttributesRepository: CustomAttributesRepository,
+        profileManager: ProfileManager,
+    ) : this(
+        appRepository = appRepository,
+        appShortcutRepository = appShortcutRepository,
+        calendarRepository = calendarRepository,
+        contactRepository = contactRepository,
+        fileRepository = fileRepository,
+        articleRepository = articleRepository,
+        locationRepository = locationRepository,
+        unitConverterRepository = unitConverterRepository,
+        calculatorRepository = calculatorRepository,
+        websiteRepository = websiteRepository,
+        searchActionService = searchActionService,
+        customAttributesRepository = customAttributesRepository,
+        profilesProvider = { profileManager.profiles },
+        marker = Unit,
+    )
+
+    companion object {
+        internal fun createForTesting(
+            appRepository: SearchableRepository<Application>,
+            appShortcutRepository: SearchableRepository<AppShortcut>,
+            calendarRepository: SearchableRepository<CalendarEvent>,
+            contactRepository: SearchableRepository<Contact>,
+            fileRepository: SearchableRepository<File>,
+            articleRepository: SearchableRepository<Article>,
+            locationRepository: SearchableRepository<Location>,
+            unitConverterRepository: UnitConverterRepository,
+            calculatorRepository: CalculatorRepository,
+            websiteRepository: SearchableRepository<Website>,
+            searchActionService: SearchActionService,
+            customAttributesRepository: CustomAttributesRepository,
+            profilesProvider: () -> Flow<List<Profile>>,
+        ): SearchServiceImpl = SearchServiceImpl(
+            appRepository = appRepository,
+            appShortcutRepository = appShortcutRepository,
+            calendarRepository = calendarRepository,
+            contactRepository = contactRepository,
+            fileRepository = fileRepository,
+            articleRepository = articleRepository,
+            locationRepository = locationRepository,
+            unitConverterRepository = unitConverterRepository,
+            calculatorRepository = calculatorRepository,
+            websiteRepository = websiteRepository,
+            searchActionService = searchActionService,
+            customAttributesRepository = customAttributesRepository,
+            profilesProvider = profilesProvider,
+            marker = Unit,
+        )
+    }
 
     override fun search(
         query: String,
@@ -113,7 +180,9 @@ internal class SearchServiceImpl(
                         locations = locations,
                         searchActions = searchActions,
                     )
-                }.shareIn(this, SharingStarted.WhileSubscribed(), 1)
+                }
+                .onStart { emit(SearchResults()) }
+                .shareIn(this, SharingStarted.WhileSubscribed(), 1)
 
             launch {
                 searchActionService.search(query)
@@ -127,10 +196,11 @@ internal class SearchServiceImpl(
                 launch {
                     appRepository.search(query, false)
                         .combine(customAttrResults) { apps, customAttrs ->
-                            if (customAttrs.apps != null) apps + customAttrs.apps
+                            if (!customAttrs.apps.isNullOrEmpty()) apps + customAttrs.apps
                             else apps
                         }
                         .withCustomLabels(customAttributesRepository)
+                        .distinctUntilChanged()
                         .collectLatest { r ->
                             results.update {
                                 it.copy(apps = r)
@@ -142,10 +212,11 @@ internal class SearchServiceImpl(
                 launch {
                     appShortcutRepository.search(query, false)
                         .combine(customAttrResults) { shortcuts, customAttrs ->
-                            if (customAttrs.shortcuts != null) shortcuts + customAttrs.shortcuts
+                            if (!customAttrs.shortcuts.isNullOrEmpty()) shortcuts + customAttrs.shortcuts
                             else shortcuts
                         }
                         .withCustomLabels(customAttributesRepository)
+                        .distinctUntilChanged()
                         .collectLatest { r ->
                             results.update {
                                 it.copy(shortcuts = r)
@@ -157,10 +228,11 @@ internal class SearchServiceImpl(
                 launch {
                     contactRepository.search(query, false)
                         .combine(customAttrResults) { contacts, customAttrs ->
-                            if (customAttrs.contacts != null) contacts + customAttrs.contacts
+                            if (!customAttrs.contacts.isNullOrEmpty()) contacts + customAttrs.contacts
                             else contacts
                         }
                         .withCustomLabels(customAttributesRepository)
+                        .distinctUntilChanged()
                         .collectLatest { r ->
                             results.update {
                                 it.copy(contacts = r)
@@ -172,10 +244,11 @@ internal class SearchServiceImpl(
                 launch {
                     calendarRepository.search(query, false)
                         .combine(customAttrResults) { calendars, customAttrs ->
-                            if (customAttrs.calendars != null) calendars + customAttrs.calendars
+                            if (!customAttrs.calendars.isNullOrEmpty()) calendars + customAttrs.calendars
                             else calendars
                         }
                         .withCustomLabels(customAttributesRepository)
+                        .distinctUntilChanged()
                         .collectLatest { r ->
                             results.update {
                                 it.copy(calendars = r)
@@ -208,10 +281,11 @@ internal class SearchServiceImpl(
                     delay(250)
                     locationRepository.search(query, false)
                         .combine(customAttrResults) { locations, customAttrs ->
-                            if (customAttrs.locations != null) locations + customAttrs.locations
+                            if (!customAttrs.locations.isNullOrEmpty()) locations + customAttrs.locations
                             else locations
                         }
                         .withCustomLabels(customAttributesRepository)
+                        .distinctUntilChanged()
                         .collectLatest { r ->
                             results.update {
                                 it.copy(locations = r)
@@ -226,10 +300,11 @@ internal class SearchServiceImpl(
                         false
                     )
                         .combine(customAttrResults) { files, customAttrs ->
-                            if (customAttrs.files != null) files + customAttrs.files
+                            if (!customAttrs.files.isNullOrEmpty()) files + customAttrs.files
                             else files
                         }
                         .withCustomLabels(customAttributesRepository)
+                        .distinctUntilChanged()
                         .collectLatest { r ->
                             results.update {
                                 it.copy(files = r)
@@ -242,7 +317,7 @@ internal class SearchServiceImpl(
     }
 
     override fun getAllApps(): Flow<AllAppsResults> {
-        return profileManager.profiles.flatMapLatest { profiles ->
+        return profilesProvider().flatMapLatest { profiles ->
             val standardProfile = profiles.find { it.type == Profile.Type.Personal }
             val workProfile = profiles.find { it.type == Profile.Type.Work }
             val privateSpace = profiles.find { it.type == Profile.Type.Private }

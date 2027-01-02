@@ -57,4 +57,6 @@ dependencies {
     implementation(project(":core:compat"))
     implementation(project(":core:profiles"))
 
+    testImplementation(libs.bundles.tests)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
