@@ -30,6 +30,7 @@ import org.koin.dsl.module
 
 val preferencesModule = module {
     single { LauncherDataStore(androidContext()) }
+    single { LauncherSettingsObserver(get()) }
     factory<Backupable>(named<LauncherDataStore>()) { get<LauncherDataStore>() }
     factory { MediaSettings(get()) }
     factory { ContactSearchSettings(get()) }

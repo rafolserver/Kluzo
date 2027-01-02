@@ -118,4 +118,51 @@
     <string name="extensions_notification_channel_name">Extension reminders</string>
     <string name="extensions_notification_channel_description">Offline local reminders scheduled by installed .kpack extensions.</string>
     <string name="extensions_search_command_label">Extension command</string>
+
+    <string name="kluzo_folder_category_title">Kluzo Folder (Nothing is lost)</string>
+    <string name="kluzo_folder_onboarding_title">Choose your Kluzo folder</string>
+    <string name="kluzo_folder_onboarding_body">Point to a local folder where Kluzo will automatically keep your settings, design, widgets, extensions, and wallpaper. If you already have a backup there, everything can be restored right now.</string>
+    <string name="kluzo_folder_pick_button">Choose folder</string>
+    <string name="kluzo_folder_later_button">Set up later</string>
+    <string name="kluzo_folder_not_connected">Not connected</string>
+    <string name="kluzo_folder_not_connected_summary">Choose a folder to auto-save everything offline and restore anytime.</string>
+    <string name="kluzo_folder_permission_lost">Folder permission lost. Tap to select it again.</string>
+    <string name="kluzo_folder_last_sync">Last auto-save: %1$s</string>
+    <string name="kluzo_folder_never_synced">Not saved yet</string>
+    <string name="kluzo_folder_syncing">Saving to folder…</string>
+    <string name="kluzo_folder_restoring">Restoring from folder…</string>
+    <string name="kluzo_folder_error_prefix">Error: %1$s</string>
+    <string name="kluzo_folder_auto_sync_title">Automatic saving</string>
+    <string name="kluzo_folder_auto_sync_summary">Save changes automatically to the connected folder (100% offline).</string>
+    <string name="kluzo_folder_save_now_title">Save now</string>
+    <string name="kluzo_folder_save_now_summary">Write settings, themes, widgets, extensions, and wallpaper now.</string>
+    <string name="kluzo_folder_restore_now_title">Restore from connected folder</string>
+    <string name="kluzo_folder_restore_now_summary">Reload saved backup, extensions, and wallpaper from this folder.</string>
+    <string name="kluzo_folder_wallpaper_title">Choose and save wallpaper to folder</string>
+    <string name="kluzo_folder_wallpaper_summary">Apply a wallpaper and store a copy in the folder so it always restores (recommended on Android 13+).</string>
+    <string name="kluzo_folder_disconnect_title">Disconnect folder</string>
+    <string name="kluzo_folder_disconnect_summary">Stop automatic saving to this folder (existing files are kept).</string>
+
+    <string name="kluzo_folder_inspect_title_found">Backup found in folder</string>
+    <string name="kluzo_folder_inspect_title_empty">Ready to use this folder</string>
+    <string name="kluzo_folder_inspect_empty_body">No previous backup was found in \"%1$s\". Save your current setup there and enable automatic saving?</string>
+    <string name="kluzo_folder_inspect_folder_label">Folder: %1$s</string>
+    <string name="kluzo_folder_inspect_updated">Updated: %1$s</string>
+    <string name="kluzo_folder_inspect_device">Device: %1$s</string>
+    <string name="kluzo_folder_inspect_extensions_count">Extensions: %1$d</string>
+    <string name="kluzo_folder_inspect_wallpaper_yes">Wallpaper included</string>
+    <string name="kluzo_folder_inspect_wallpaper_no">No wallpaper saved yet</string>
+    <string name="kluzo_folder_inspect_restore_wallpaper">Also restore saved wallpaper</string>
+    <string name="kluzo_folder_inspect_restore_button">Restore all &amp; enable auto-save</string>
+    <string name="kluzo_folder_inspect_save_button">Use folder &amp; save current</string>
+
+    <string name="kluzo_folder_toast_saved">Saved to Kluzo folder.</string>
+    <string name="kluzo_folder_toast_save_failed">Could not save to Kluzo folder.</string>
+    <string name="kluzo_folder_toast_restored">Restored from Kluzo folder.</string>
+    <string name="kluzo_folder_toast_restored_fallback">Restored from previous safety copy (.prev).</string>
+    <string name="kluzo_folder_toast_restore_failed">Could not restore: %1$s</string>
+    <string name="kluzo_folder_toast_wallpaper_saved">Wallpaper applied and saved to folder.</string>
+    <string name="kluzo_folder_toast_wallpaper_failed">Could not save wallpaper to folder.</string>
+    <string name="kluzo_folder_toast_connected">Kluzo folder connected.</string>
+    <string name="kluzo_folder_toast_disconnected">Kluzo folder disconnected.</string>
 </resources>

@@ -66,6 +66,28 @@ class ExtensionSettingsStore(
         }
     }
 
+    fun readRawSettingsBytes(extensionId: String): ByteArray? {
+        return synchronized(lock) {
+            val file = settingsFile(extensionId)
+            if (!file.isFile) return@synchronized null
+            if (file.length() > MAX_SETTINGS_BYTES) return@synchronized null
+            file.readBytes()
+        }
+    }
+
+    fun restoreRawSettingsBytes(extensionId: String, bytes: ByteArray) {
+        require(bytes.size <= MAX_SETTINGS_BYTES) {
+            "Extension '$extensionId' settings exceed maximum size of $MAX_SETTINGS_BYTES bytes"
+        }
+        val text = bytes.toString(Charsets.UTF_8)
+        val parsed = json.parseToJsonElement(text) as? JsonObject
+            ?: throw IllegalArgumentException("Extension '$extensionId' settings must be a JSON object")
+        synchronized(lock) {
+            ExtensionRegistry.atomicWriteText(settingsFile(extensionId), parsed.toString())
+        }
+        _changes.tryEmit(extensionId)
+    }
+
     private fun settingsFile(extensionId: String): File =
         File(registry.extensionDir(extensionId), ExtensionConstants.SETTINGS_FILE_NAME)
 
@@ -78,5 +100,9 @@ class ExtensionSettingsStore(
         } catch (_: Exception) {
             JsonObject(emptyMap())
         }
+    }
+
+    companion object {
+        const val MAX_SETTINGS_BYTES = 256 * 1024
     }
 }

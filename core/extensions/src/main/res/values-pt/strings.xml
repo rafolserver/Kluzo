@@ -118,4 +118,51 @@
     <string name="extensions_notification_channel_name">Lembretes de extensões</string>
     <string name="extensions_notification_channel_description">Lembretes locais offline agendados pelas extensões .kpack instaladas.</string>
     <string name="extensions_search_command_label">Comando de extensão</string>
+
+    <string name="kluzo_folder_category_title">Pasta do Kluzo (Nada se perde)</string>
+    <string name="kluzo_folder_onboarding_title">Escolha a pasta do Kluzo</string>
+    <string name="kluzo_folder_onboarding_body">Aponte para uma pasta local onde o Kluzo vai guardar automaticamente definições, design, widgets, extensões e papel de parede. Se já tiver um backup lá, pode restaurar tudo agora.</string>
+    <string name="kluzo_folder_pick_button">Escolher pasta</string>
+    <string name="kluzo_folder_later_button">Configurar depois</string>
+    <string name="kluzo_folder_not_connected">Não ligada</string>
+    <string name="kluzo_folder_not_connected_summary">Escolha uma pasta para guardar tudo automaticamente offline e restaurar quando quiser.</string>
+    <string name="kluzo_folder_permission_lost">Permissão da pasta perdida. Toque para selecionar novamente.</string>
+    <string name="kluzo_folder_last_sync">Último salvamento: %1$s</string>
+    <string name="kluzo_folder_never_synced">Ainda não guardado</string>
+    <string name="kluzo_folder_syncing">A guardar na pasta…</string>
+    <string name="kluzo_folder_restoring">A restaurar da pasta…</string>
+    <string name="kluzo_folder_error_prefix">Erro: %1$s</string>
+    <string name="kluzo_folder_auto_sync_title">Salvamento automático</string>
+    <string name="kluzo_folder_auto_sync_summary">Guardar alterações automaticamente na pasta ligada (100% offline).</string>
+    <string name="kluzo_folder_save_now_title">Guardar agora</string>
+    <string name="kluzo_folder_save_now_summary">Gravar definições, temas, widgets, extensões e papel de parede agora.</string>
+    <string name="kluzo_folder_restore_now_title">Restaurar da pasta ligada</string>
+    <string name="kluzo_folder_restore_now_summary">Recarregar backup, extensões e papel de parede desta pasta.</string>
+    <string name="kluzo_folder_wallpaper_title">Escolher e guardar papel de parede na pasta</string>
+    <string name="kluzo_folder_wallpaper_summary">Aplica um papel de parede e guarda cópia na pasta para restaurar sempre (recomendado no Android 13+).</string>
+    <string name="kluzo_folder_disconnect_title">Desligar pasta</string>
+    <string name="kluzo_folder_disconnect_summary">Parar salvamento automático nesta pasta (os ficheiros são mantidos).</string>
+
+    <string name="kluzo_folder_inspect_title_found">Backup encontrado na pasta</string>
+    <string name="kluzo_folder_inspect_title_empty">Pronto para usar esta pasta</string>
+    <string name="kluzo_folder_inspect_empty_body">Nenhum backup anterior foi encontrado em \"%1$s\". Guardar a configuração atual lá e ativar o salvamento automático?</string>
+    <string name="kluzo_folder_inspect_folder_label">Pasta: %1$s</string>
+    <string name="kluzo_folder_inspect_updated">Atualizado em: %1$s</string>
+    <string name="kluzo_folder_inspect_device">Aparelho: %1$s</string>
+    <string name="kluzo_folder_inspect_extensions_count">Extensões: %1$d</string>
+    <string name="kluzo_folder_inspect_wallpaper_yes">Papel de parede incluído</string>
+    <string name="kluzo_folder_inspect_wallpaper_no">Sem papel de parede guardado ainda</string>
+    <string name="kluzo_folder_inspect_restore_wallpaper">Restaurar também o papel de parede guardado</string>
+    <string name="kluzo_folder_inspect_restore_button">Restaurar tudo e ativar auto-save</string>
+    <string name="kluzo_folder_inspect_save_button">Usar pasta e guardar atual</string>
+
+    <string name="kluzo_folder_toast_saved">Guardado na pasta do Kluzo.</string>
+    <string name="kluzo_folder_toast_save_failed">Não foi possível guardar na pasta do Kluzo.</string>
+    <string name="kluzo_folder_toast_restored">Restaurado da pasta do Kluzo.</string>
+    <string name="kluzo_folder_toast_restored_fallback">Restaurado da cópia de segurança anterior (.prev).</string>
+    <string name="kluzo_folder_toast_restore_failed">Não foi possível restaurar: %1$s</string>
+    <string name="kluzo_folder_toast_wallpaper_saved">Papel de parede aplicado e guardado na pasta.</string>
+    <string name="kluzo_folder_toast_wallpaper_failed">Não foi possível guardar o papel de parede na pasta.</string>
+    <string name="kluzo_folder_toast_connected">Pasta do Kluzo ligada.</string>
+    <string name="kluzo_folder_toast_disconnected">Pasta do Kluzo desligada.</string>
 </resources>

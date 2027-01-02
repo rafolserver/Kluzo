@@ -61,6 +61,9 @@ dependencies {
 
     implementation(project(":core:base"))
     implementation(project(":core:extensions"))
+    implementation(project(":core:preferences"))
+    implementation(project(":data:database"))
+    implementation(project(":services:backup"))
     implementation(project(":services:termux"))
 
     testImplementation(libs.bundles.tests)

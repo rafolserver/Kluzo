@@ -79,8 +79,11 @@ import de.mm20.launcher2.ui.locals.LocalSnackbarHostState
 import de.mm20.launcher2.ui.locals.LocalWallpaperColors
 import de.mm20.launcher2.ui.locals.LocalWindowSize
 import de.mm20.launcher2.ui.overlays.OverlayHost
+import de.mm20.launcher2.services.extensions.sync.KluzoFolderSyncManager
+import de.mm20.launcher2.ui.settings.backup.KluzoFolderOnboardingDialog
 import de.mm20.launcher2.ui.theme.LauncherTheme
 import de.mm20.launcher2.ui.theme.wallpaperColorsAsState
+import org.koin.android.ext.android.inject
 
 
 abstract class SharedLauncherActivity(
@@ -88,6 +91,7 @@ abstract class SharedLauncherActivity(
 ) : BaseActivity() {
 
     private val viewModel: LauncherScaffoldVM by viewModels()
+    private val folderSyncManager: KluzoFolderSyncManager by inject()
 
     internal val enterHomeTransitionManager = EnterHomeTransitionManager()
 
@@ -457,6 +461,9 @@ abstract class SharedLauncherActivity(
                                 }
                             }
                             LauncherBottomSheets()
+                            if (mode == LauncherActivityMode.Launcher) {
+                                KluzoFolderOnboardingDialog(folderSyncManager = folderSyncManager)
+                            }
                         }
                     }
                 }
@@ -479,6 +486,11 @@ abstract class SharedLauncherActivity(
     override fun onPause() {
         super.onPause()
         isNewIntent = false
+    }
+
+    override fun onStop() {
+        super.onStop()
+        folderSyncManager.flushIfDirty()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

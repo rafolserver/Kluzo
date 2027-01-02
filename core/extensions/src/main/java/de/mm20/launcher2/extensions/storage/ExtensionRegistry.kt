@@ -385,6 +385,19 @@ class ExtensionRegistry(
         }
     }
 
+    fun exportVerifiedPackageFiles(extensionId: String): Map<String, ByteArray>? {
+        val record = synchronized(lock) {
+            _extensions.value.firstOrNull { it.id == extensionId }
+        } ?: return null
+        if (record.needsReapproval) return null
+        val pkgDir = packageDir(extensionId)
+        if (!pkgDir.isDirectory) return null
+        return when (val check = ExtensionIntegrity.verifyPackageDirectory(pkgDir, record.approvedSha256)) {
+            is IntegrityResult.Valid -> check.files
+            is IntegrityResult.Invalid -> null
+        }
+    }
+
     fun computeCapabilityDiff(
         previous: List<ExtensionCapability>,
         current: List<ExtensionCapability>,
