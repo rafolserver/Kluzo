@@ -12,6 +12,7 @@ import de.mm20.launcher2.ui.settings.about.AboutSettingsRoute
 import de.mm20.launcher2.ui.settings.appearance.AppearanceSettingsRoute
 import de.mm20.launcher2.ui.settings.backup.BackupSettingsRoute
 import de.mm20.launcher2.ui.settings.debug.DebugSettingsRoute
+import de.mm20.launcher2.ui.settings.extensions.ExtensionsSettingsRoute
 import de.mm20.launcher2.ui.settings.gestures.GesturesSettingsRoute
 import de.mm20.launcher2.ui.settings.homescreen.HomescreenSettingsRoute
 import de.mm20.launcher2.ui.settings.icons.IconsSettingsRoute
@@ -86,6 +87,14 @@ fun MainSettingsScreen() {
                     summary = stringResource(id = R.string.preference_screen_plugins_summary),
                     onClick = {
                         backStack.add(PluginsSettingsRoute)
+                    }
+                )
+                Preference(
+                    icon = R.drawable.deployed_code_24px,
+                    title = stringResource(id = R.string.preference_screen_extensions),
+                    summary = stringResource(id = R.string.preference_screen_extensions_summary),
+                    onClick = {
+                        backStack.add(ExtensionsSettingsRoute)
                     }
                 )
                 Preference(

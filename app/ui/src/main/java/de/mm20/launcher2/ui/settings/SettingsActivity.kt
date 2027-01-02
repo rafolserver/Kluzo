@@ -69,6 +69,8 @@ import de.mm20.launcher2.ui.settings.debug.StringNormalizerTestRoute
 import de.mm20.launcher2.ui.settings.debug.StringNormalizerTestScreen
 import de.mm20.launcher2.ui.settings.easteregg.EasterEggSettingsRoute
 import de.mm20.launcher2.ui.settings.easteregg.EasterEggSettingsScreen
+import de.mm20.launcher2.ui.settings.extensions.ExtensionsSettingsRoute
+import de.mm20.launcher2.ui.settings.extensions.ExtensionsSettingsScreen
 import de.mm20.launcher2.ui.settings.favorites.FavoritesSettingsRoute
 import de.mm20.launcher2.ui.settings.favorites.FavoritesSettingsScreen
 import de.mm20.launcher2.ui.settings.feed.FeedIntegrationSettingsRoute
@@ -280,6 +282,9 @@ class SettingsActivity : BaseActivity() {
             }
             entry<PluginSettingsRoute> {
                 PluginSettingsScreen(it.pluginId)
+            }
+            entry<ExtensionsSettingsRoute> {
+                ExtensionsSettingsScreen()
             }
             entry<AboutSettingsRoute> {
                 AboutSettingsScreen()

@@ -1,0 +1,2 @@
+-keepattributes *Annotation*
+-keep class de.mm20.launcher2.extensions.model.** { *; }
