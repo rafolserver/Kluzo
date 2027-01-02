@@ -14,8 +14,8 @@ Este arquivo é o **plano vivo** do Kluzo no GitHub. A especificação técnica 
 | Fase | Escopo | Branch / PR | Status |
 | :--- | :--- | :--- | :--- |
 | **Fase 0** | Bootstrap do fork, 100% offline, identidade, READMEs bilíngues e CI/Release | `phase-0-bootstrap` ([PR #1](https://github.com/rafolserver/Kluzo/pull/1)) | ✅ Concluída |
-| **Fase 1** | Busca instantânea + `:services:shizuku` + `:services:termux` | `phase-1-core-bridges` | ✅ Concluída (aguardando merge) |
-| **Fase 2** | Núcleo `:core:extensions`, QuickJS, segurança `.kpack` e auditoria SAF | `phase-2-extensions-core` | ⏳ Pendente |
+| **Fase 1** | Busca instantânea + `:services:shizuku` + `:services:termux` | `phase-1-core-bridges` ([PR #2](https://github.com/rafolserver/Kluzo/pull/2)) | ✅ Concluída |
+| **Fase 2** | Núcleo `:core:extensions`, QuickJS, segurança `.kpack` e auditoria SAF | `phase-2-extensions-core` | ✅ Concluída (aguardando merge) |
 | **Fase 3** | Renderizador Compose v1 + comandos de busca + `settingsSchema` | `phase-3-dsl-and-commands` | ⏳ Pendente |
 | **Fase 4** | Extensões de referência (`agua.kpack` e `whatsapp_quick.kpack`) | `phase-4-reference-kpacks` | ⏳ Pendente |
 | **Fase 5** | Skill do fork (`.agents/skills/kluzo-ext-builder/SKILL.md`) | `phase-5-ext-builder-skill` | ⏳ Pendente |
@@ -47,7 +47,7 @@ Este arquivo é o **plano vivo** do Kluzo no GitHub. A especificação técnica 
 - [x] Validar testes unitários (`SearchFiltersTest` + suites existentes), build Debug/Release, merged manifest e `aapt2 dump permissions` / `badging`.
 - [ ] **Ação do dono (quando quiser releases oficiais no Obtainium):** cadastrar os 4 secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `SIGNING_KEY_ALIAS` e `SIGNING_KEY_PASSWORD` em `Settings → Secrets and variables → Actions`.
 
-### Fase 1 — Busca Rápida + Shizuku + Termux (`phase-1-core-bridges`)
+### Fase 1 — Busca Rápida + Shizuku + Termux (`phase-1-core-bridges`, [PR #2](https://github.com/rafolserver/Kluzo/pull/2))
 - [x] Aplicar fix de latência na busca de apps (`services/search/.../SearchService.kt`): cache em memória (`StateFlow`) de custom labels/tags, emissão imediata de `appRepository.search(query, false)` sem travar no Room, e pré-normalização de `label`, `aliases` e `keywords` no `AppRepository`.
 - [x] Criar módulo `:services:shizuku` e registrar em `settings.gradle.kts`:
   - Dependências apenas `dev.rikka.shizuku:api` e `dev.rikka.shizuku:provider`.
@@ -60,17 +60,17 @@ Este arquivo é o **plano vivo** do Kluzo no GitHub. A especificação técnica 
 - [x] Adicionar testes unitários (validação de nome de script, token one-shot/expiração, regex de `packageName`, busca sem bloqueio) e validar build + gate `aapt2` zero permissões de rede.
 
 ### Fase 2 — Núcleo `:core:extensions` e Segurança (`phase-2-extensions-core`)
-- [ ] Criar módulo `:core:extensions` e registrar em `settings.gradle.kts`.
-- [ ] Parser seguro de `.kpack` (proteção contra Zip Slip, limite total `<= 5 MB`, allowlist de arquivos e sanitização de `assets/*.svg` `<= 64 KB` sem `<script>` ou entidades externas).
-- [ ] Validador estrito de `manifest.json` (`schemaVersion: 1`, `engineApiVersion: 1`, `reason` obrigatório em toda capability) + cálculo e verificação determinística de `SHA-256` na instalação e antes de carregar `main.js`.
-- [ ] Sandbox QuickJS com `io.github.dokar3:quickjs-kt-android:1.1.5`:
+- [x] Criar módulo `:core:extensions` e registrar em `settings.gradle.kts`.
+- [x] Parser seguro de `.kpack` (proteção contra Zip Slip, limite total `<= 5 MB`, allowlist de arquivos e sanitização de `assets/*.svg` `<= 64 KB` sem `<script>` ou entidades externas).
+- [x] Validador estrito de `manifest.json` (`schemaVersion: 1`, `engineApiVersion: 1`, `reason` obrigatório em toda capability) + cálculo e verificação determinística de `SHA-256` na instalação e antes de carregar `main.js`.
+- [x] Sandbox QuickJS com `io.github.dokar3:quickjs-kt-android:1.1.5`:
   - Um contexto isolado por `extensionId` reciclado após ociosidade.
   - Zero globals de rede/FS/reflexão JVM.
   - Timeout `250 ms` (interrupt handler) e limite de heap `8 MB`.
   - Helpers padrão sem capability extra: `ctx.now()`, `ctx.localDate()`, `ctx.timezoneOffsetMin`, `ctx.settings` e `ctx.ui.toast(message)`.
-- [ ] `CapabilityGate` *fail-closed* cobrindo todas as 10 capabilities (`storage:self`, `notifications:local`, `contacts:read`, `calendar:read`, `intent:open`, `termux:run`, `shizuku:activity`, `shizuku:package_control`, `app_provider:read`, `app_provider:action` com verificação obrigatória `SIGNATURE_MATCH`).
-- [ ] Importador via SAF para `context.filesDir/extensions/<id>/` (sem ler de `/sdcard` em runtime), **Tela de Auditoria e Confirmação** (nome, id, versão, SHA-256, capabilities + `reason`, diff em atualizações e aviso offline) e gerenciador de extensões (ativar/desativar/reaprovar/remover).
-- [ ] Testes unitários completos para parser, sanitizador SVG, `SHA-256`, timeout/heap do QuickJS e `CapabilityGate` fail-closed + validação `aapt2`.
+- [x] `CapabilityGate` *fail-closed* cobrindo todas as 10 capabilities (`storage:self`, `notifications:local`, `contacts:read`, `calendar:read`, `intent:open`, `termux:run`, `shizuku:activity`, `shizuku:package_control`, `app_provider:read`, `app_provider:action` com verificação obrigatória `SIGNATURE_MATCH`).
+- [x] Importador via SAF para `context.filesDir/extensions/<id>/` (sem ler de `/sdcard` em runtime), **Tela de Auditoria e Confirmação** (nome, id, versão, SHA-256, capabilities + `reason`, diff em atualizações e aviso offline) e gerenciador de extensões (ativar/desativar/reaprovar/remover).
+- [x] Testes unitários completos para parser, sanitizador SVG, `SHA-256`, timeout/heap do QuickJS e `CapabilityGate` fail-closed + validação `aapt2`.
 
 ### Fase 3 — UI Compose Declarativa + Comandos + `settingsSchema` (`phase-3-dsl-and-commands`)
 - [ ] Renderizador Compose v1 (`engineApiVersion: 1`) cobrindo todos os 24 nós:

@@ -155,4 +155,5 @@ dependencies {
     implementation(project(":services:favorites"))
     implementation(project(":services:feed"))
     implementation(project(":core:devicepose"))
+    implementation(project(":core:extensions"))
 }

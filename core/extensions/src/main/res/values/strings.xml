@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_screen_extensions">Extensions (.kpack)</string>
+    <string name="preference_screen_extensions_summary">Install, audit and manage local offline extensions</string>
+
+    <string name="extensions_import_button">Import extension (.kpack)</string>
+    <string name="extensions_import_summary">Select a local .kpack file. Nothing is installed before you review and approve.</string>
+    <string name="extensions_offline_notice">Offline: this extension has no internet access. All .kpack packages are copied into private launcher storage and verified by SHA-256 before running.</string>
+    <string name="extensions_empty_message">No local extensions installed yet. Import a .kpack package to get started.</string>
+    <string name="extensions_section_reapproval">Needs re-approval</string>
+    <string name="extensions_section_enabled">Enabled extensions</string>
+    <string name="extensions_section_disabled">Disabled extensions</string>
+    <string name="extensions_reapprove_button">Re-approve</string>
+    <string name="extensions_inspect_button">Audit permissions</string>
+    <string name="extensions_remove_button">Remove</string>
+    <string name="extensions_remove_dialog_title">Remove extension?</string>
+    <string name="extensions_remove_dialog_body">This will permanently remove %1$s (%2$s), its private data and settings from this device.</string>
+    <string name="extensions_cancel">Cancel</string>
+    <string name="extensions_confirm_install">Install &amp; Approve</string>
+    <string name="extensions_confirm_update">Update &amp; Approve</string>
+    <string name="extensions_confirm_reapprove">Approve Changes</string>
+    <string name="extensions_capability_count_one">%1$d capability</string>
+    <string name="extensions_capability_count_many">%1$d capabilities</string>
+    <string name="extensions_no_capabilities">No special capabilities requested. This extension only uses basic offline helpers.</string>
+
+    <string name="extensions_audit_title_install">Audit new extension</string>
+    <string name="extensions_audit_title_update">Audit extension update</string>
+    <string name="extensions_audit_title_reapproval">Re-approve extension</string>
+    <string name="extensions_audit_version">Version %1$s</string>
+    <string name="extensions_audit_version_change">Version %1$s → %2$s</string>
+    <string name="extensions_audit_size">Package size: %1$s</string>
+    <string name="extensions_audit_provides_widget">Widget</string>
+    <string name="extensions_audit_provides_commands">Search commands (%1$d)</string>
+    <string name="extensions_audit_assets">Included SVG icons: %1$d</string>
+    <string name="extensions_audit_sha256_title">SHA-256 fingerprint</string>
+    <string name="extensions_audit_sha256_show_full">Show full hash</string>
+    <string name="extensions_audit_sha256_hide_full">Hide full hash</string>
+    <string name="extensions_audit_sha256_previous">Previous hash: %1$s</string>
+    <string name="extensions_audit_diff_title">Changes compared to installed version</string>
+    <string name="extensions_audit_diff_added">Added capabilities</string>
+    <string name="extensions_audit_diff_modified">Changed capabilities</string>
+    <string name="extensions_audit_diff_removed">Removed capabilities</string>
+    <string name="extensions_audit_diff_none">No capability changes. Only the package contents or version changed.</string>
+    <string name="extensions_audit_capabilities_title">Declared capabilities &amp; reasons</string>
+    <string name="extensions_audit_reason_label">Reason: %1$s</string>
+    <string name="extensions_audit_offline_short">Offline: this extension has no internet access.</string>
+    <string name="extensions_audit_previous_scope">Previously: %1$s</string>
+
+    <string name="extensions_risk_low">Low risk</string>
+    <string name="extensions_risk_medium">Medium risk</string>
+    <string name="extensions_risk_high">High risk</string>
+    <string name="extensions_risk_critical">Critical risk</string>
+
+    <string name="extensions_cap_storage_self">Private local storage</string>
+    <string name="extensions_cap_notifications_local">Local notifications &amp; reminders</string>
+    <string name="extensions_cap_contacts_read">Read local contacts</string>
+    <string name="extensions_cap_calendar_read">Read local calendar</string>
+    <string name="extensions_cap_intent_open">Open allowed apps / links</string>
+    <string name="extensions_cap_termux_run">Run named Termux scripts</string>
+    <string name="extensions_cap_shizuku_activity">Launch hidden activities (Shizuku)</string>
+    <string name="extensions_cap_shizuku_package_control">Control apps (Shizuku)</string>
+    <string name="extensions_cap_app_provider_read">Read own signed app data</string>
+    <string name="extensions_cap_app_provider_action">Run own signed app actions</string>
+
+    <string name="extensions_feedback_installed">Extension %1$s installed and approved.</string>
+    <string name="extensions_feedback_updated">Extension %1$s updated and approved.</string>
+    <string name="extensions_feedback_reapproved">Extension %1$s re-approved.</string>
+    <string name="extensions_feedback_removed">Extension %1$s removed.</string>
+    <string name="extensions_integrity_warning">Integrity mismatch detected. Execution is paused until you re-approve.</string>
+    <string name="extensions_error_title">Could not open .kpack</string>
+    <string name="extensions_error_generic">Invalid extension package: %1$s</string>
+    <string name="extensions_ok">OK</string>
+    <string name="extensions_close">Close</string>
+</resources>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="preference_screen_extensions">Extensões (.kpack)</string>
+    <string name="preference_screen_extensions_summary">Instalar, auditar e gerir extensões locais offline</string>
+
+    <string name="extensions_import_button">Importar extensão (.kpack)</string>
+    <string name="extensions_import_summary">Escolha um ficheiro .kpack local. Nada é instalado antes da sua auditoria e confirmação.</string>
+    <string name="extensions_offline_notice">Offline: esta extensão não tem acesso à internet. Todo o pacote .kpack é copiado para a pasta privada do launcher e verificado por SHA-256 antes de executar.</string>
+    <string name="extensions_empty_message">Nenhuma extensão local instalada ainda. Importe um ficheiro .kpack para começar.</string>
+    <string name="extensions_section_reapproval">Reaprovação necessária</string>
+    <string name="extensions_section_enabled">Extensões ativas</string>
+    <string name="extensions_section_disabled">Extensões desativadas</string>
+    <string name="extensions_reapprove_button">Reaprovar</string>
+    <string name="extensions_inspect_button">Auditar permissões</string>
+    <string name="extensions_remove_button">Remover</string>
+    <string name="extensions_remove_dialog_title">Remover extensão?</string>
+    <string name="extensions_remove_dialog_body">Isto vai remover permanentemente %1$s (%2$s), os seus dados privados e definições deste dispositivo.</string>
+    <string name="extensions_cancel">Cancelar</string>
+    <string name="extensions_confirm_install">Instalar e aprovar</string>
+    <string name="extensions_confirm_update">Atualizar e aprovar</string>
+    <string name="extensions_confirm_reapprove">Aprovar alterações</string>
+    <string name="extensions_capability_count_one">%1$d permissão</string>
+    <string name="extensions_capability_count_many">%1$d permissões</string>
+    <string name="extensions_no_capabilities">Nenhuma permissão especial pedida. Esta extensão usa apenas utilitários básicos offline.</string>
+
+    <string name="extensions_audit_title_install">Auditar nova extensão</string>
+    <string name="extensions_audit_title_update">Auditar atualização</string>
+    <string name="extensions_audit_title_reapproval">Reaprovar extensão</string>
+    <string name="extensions_audit_version">Versão %1$s</string>
+    <string name="extensions_audit_version_change">Versão %1$s → %2$s</string>
+    <string name="extensions_audit_size">Tamanho do pacote: %1$s</string>
+    <string name="extensions_audit_provides_widget">Widget</string>
+    <string name="extensions_audit_provides_commands">Comandos de pesquisa (%1$d)</string>
+    <string name="extensions_audit_assets">Ícones SVG incluídos: %1$d</string>
+    <string name="extensions_audit_sha256_title">Assinatura SHA-256</string>
+    <string name="extensions_audit_sha256_show_full">Mostrar hash completo</string>
+    <string name="extensions_audit_sha256_hide_full">Ocultar hash completo</string>
+    <string name="extensions_audit_sha256_previous">Hash anterior: %1$s</string>
+    <string name="extensions_audit_diff_title">Alterações face à versão instalada</string>
+    <string name="extensions_audit_diff_added">Novas permissões</string>
+    <string name="extensions_audit_diff_modified">Permissões alteradas</string>
+    <string name="extensions_audit_diff_removed">Permissões removidas</string>
+    <string name="extensions_audit_diff_none">Nenhuma alteração nas permissões. Apenas o conteúdo do pacote ou a versão mudou.</string>
+    <string name="extensions_audit_capabilities_title">Permissões declaradas e motivos</string>
+    <string name="extensions_audit_reason_label">Motivo: %1$s</string>
+    <string name="extensions_audit_offline_short">Offline: esta extensão não tem acesso à internet.</string>
+    <string name="extensions_audit_previous_scope">Antes: %1$s</string>
+
+    <string name="extensions_risk_low">Risco baixo</string>
+    <string name="extensions_risk_medium">Risco médio</string>
+    <string name="extensions_risk_high">Risco alto</string>
+    <string name="extensions_risk_critical">Risco crítico</string>
+
+    <string name="extensions_cap_storage_self">Armazenamento local privado</string>
+    <string name="extensions_cap_notifications_local">Notificações e lembretes locais</string>
+    <string name="extensions_cap_contacts_read">Ler contactos locais</string>
+    <string name="extensions_cap_calendar_read">Ler calendário local</string>
+    <string name="extensions_cap_intent_open">Abrir apps / ligações permitidas</string>
+    <string name="extensions_cap_termux_run">Executar scripts nomeados do Termux</string>
+    <string name="extensions_cap_shizuku_activity">Abrir ecrãs ocultos (Shizuku)</string>
+    <string name="extensions_cap_shizuku_package_control">Controlar apps (Shizuku)</string>
+    <string name="extensions_cap_app_provider_read">Ler dados de apps próprios assinados</string>
+    <string name="extensions_cap_app_provider_action">Executar ações em apps próprios assinados</string>
+
+    <string name="extensions_feedback_installed">Extensão %1$s instalada e aprovada.</string>
+    <string name="extensions_feedback_updated">Extensão %1$s atualizada e aprovada.</string>
+    <string name="extensions_feedback_reapproved">Extensão %1$s reaprovada.</string>
+    <string name="extensions_feedback_removed">Extensão %1$s removida.</string>
+    <string name="extensions_integrity_warning">Alteração detetada nos ficheiros. A execução foi pausada até reaprovar.</string>
+    <string name="extensions_error_title">Não foi possível abrir o .kpack</string>
+    <string name="extensions_error_generic">Pacote de extensão inválido: %1$s</string>
+    <string name="extensions_ok">OK</string>
+    <string name="extensions_close">Fechar</string>
+</resources>

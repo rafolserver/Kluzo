@@ -219,6 +219,7 @@ dependencies {
     implementation(project(":services:feed"))
     implementation(project(":services:shizuku"))
     implementation(project(":services:termux"))
+    implementation(project(":core:extensions"))
 
     // Uncomment this if you want annoying notifications in your debug builds
     //debugImplementation(libs.leakcanary)

@@ -32,6 +32,7 @@ import de.mm20.launcher2.locations.locationsModule
 import de.mm20.launcher2.permissions.permissionsModule
 import de.mm20.launcher2.data.plugins.dataPluginsModule
 import de.mm20.launcher2.devicepose.devicePoseModule
+import de.mm20.launcher2.extensions.extensionsModule
 import de.mm20.launcher2.feed.feedModule
 import de.mm20.launcher2.plugins.servicesPluginsModule
 import de.mm20.launcher2.preferences.preferencesModule
@@ -106,6 +107,7 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
                     feedModule,
                     shizukuModule,
                     termuxModule,
+                    extensionsModule,
                 )
             )
         }
