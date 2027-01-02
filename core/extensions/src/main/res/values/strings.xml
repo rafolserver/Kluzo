@@ -71,4 +71,51 @@
     <string name="extensions_error_generic">Invalid extension package: %1$s</string>
     <string name="extensions_ok">OK</string>
     <string name="extensions_close">Close</string>
+
+    <string name="extensions_configure_button">Configure</string>
+    <string name="extensions_config_title">Configure %1$s</string>
+    <string name="extensions_config_empty">This extension does not declare configurable options.</string>
+    <string name="extensions_config_not_installed">Extension is not installed.</string>
+    <string name="extensions_config_save">Save</string>
+    <string name="extensions_config_add">Add</string>
+    <string name="extensions_config_edit">Edit</string>
+    <string name="extensions_config_not_set">Not set</string>
+    <string name="extensions_config_range_hint">Range: %1$s to %2$s</string>
+    <string name="extensions_config_min_hint">Minimum: %1$s</string>
+    <string name="extensions_config_max_hint">Maximum: %1$s</string>
+    <string name="extensions_config_invalid_integer">Enter a valid whole number.</string>
+    <string name="extensions_config_invalid_number">Enter a valid number.</string>
+    <string name="extensions_config_invalid_range">Value is outside the allowed range.</string>
+    <string name="extensions_config_list_empty">No items added yet.</string>
+    <string name="extensions_config_list_add_placeholder">New item</string>
+    <string name="extensions_config_list_count_one">%1$d item</string>
+    <string name="extensions_config_list_count_many">%1$d items</string>
+    <string name="extensions_config_open_full_settings">Open extension settings</string>
+
+    <string name="extensions_alias_add_button">Add alias</string>
+    <string name="extensions_alias_empty">No contact aliases configured yet.</string>
+    <string name="extensions_alias_count_one">%1$d alias</string>
+    <string name="extensions_alias_count_many">%1$d aliases</string>
+    <string name="extensions_alias_dialog_title">Save contact alias</string>
+    <string name="extensions_alias_input_label">Short alias (e.g. m, ana, work)</string>
+    <string name="extensions_alias_phone_label">Select phone number</string>
+    <string name="extensions_alias_no_phone">This contact does not have any saved phone number.</string>
+    <string name="extensions_alias_permission_denied">Contacts permission is required to pick a contact.</string>
+    <string name="extensions_alias_invalid">Enter a valid alias without colons (1–32 characters).</string>
+
+    <string name="extensions_widget_error_title">Extension widget unavailable</string>
+    <string name="extensions_widget_error_timeout">Execution timed out (250 ms limit).</string>
+    <string name="extensions_widget_error_oom">Memory limit exceeded (8 MB limit).</string>
+    <string name="extensions_widget_error_security">Blocked by security policy: %1$s</string>
+    <string name="extensions_widget_error_integrity">File integrity check failed. Re-approve in Settings.</string>
+    <string name="extensions_widget_error_disabled">Extension is disabled. Enable it in Settings.</string>
+    <string name="extensions_widget_error_invalid_ui">Invalid widget layout: %1$s</string>
+    <string name="extensions_widget_error_script">Script error: %1$s</string>
+    <string name="extensions_widget_error_missing">Extension is no longer installed.</string>
+    <string name="extensions_widget_retry">Retry</string>
+    <string name="extensions_widget_open_settings">Manage extensions</string>
+
+    <string name="extensions_notification_channel_name">Extension reminders</string>
+    <string name="extensions_notification_channel_description">Offline local reminders scheduled by installed .kpack extensions.</string>
+    <string name="extensions_search_command_label">Extension command</string>
 </resources>

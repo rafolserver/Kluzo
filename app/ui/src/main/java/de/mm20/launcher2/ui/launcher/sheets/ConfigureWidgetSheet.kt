@@ -112,9 +112,14 @@ import de.mm20.launcher2.ui.launcher.widgets.external.AppWidgetHost
 import de.mm20.launcher2.ui.locals.LocalDarkTheme
 import de.mm20.launcher2.ui.locals.LocalPreferDarkContentOverWallpaper
 import de.mm20.launcher2.ui.settings.SettingsActivity
+import de.mm20.launcher2.extensions.R as ExtensionsR
+import de.mm20.launcher2.extensions.storage.ExtensionRegistry
+import de.mm20.launcher2.extensions.storage.ExtensionSettingsStore
+import de.mm20.launcher2.ui.settings.extensions.ExtensionSettingsSchemaContent
 import de.mm20.launcher2.widgets.AppWidget
 import de.mm20.launcher2.widgets.AppsWidget
 import de.mm20.launcher2.widgets.CalendarWidget
+import de.mm20.launcher2.widgets.DynamicExtensionWidget
 import de.mm20.launcher2.widgets.MusicWidget
 import de.mm20.launcher2.widgets.NotesWidget
 import de.mm20.launcher2.widgets.WeatherWidget
@@ -152,9 +157,92 @@ fun ConfigureWidgetSheet(
                 is AppsWidget -> ConfigureFavoritesWidget(widget, onWidgetUpdated)
                 is MusicWidget -> ConfigureMusicWidget(widget, onWidgetUpdated)
                 is NotesWidget -> ConfigureNotesWidget(widget, onWidgetUpdated)
+                is DynamicExtensionWidget -> ConfigureDynamicExtensionWidget(widget)
             }
         }
 
+    }
+}
+
+@Composable
+private fun ColumnScope.ConfigureDynamicExtensionWidget(
+    widget: DynamicExtensionWidget,
+) {
+    val context = LocalContext.current
+    val registry = koinInject<ExtensionRegistry>()
+    val settingsStore = koinInject<ExtensionSettingsStore>()
+    val extensions by registry.extensions.collectAsState()
+    val record = remember(extensions, widget.config.extensionId) {
+        extensions.firstOrNull { it.id == widget.config.extensionId }
+    }
+    var refreshTick by remember { mutableStateOf(0) }
+    val values = remember(record, refreshTick) {
+        if (record != null) {
+            settingsStore.getMergedSettings(record.id, record.manifest)
+        } else {
+            kotlinx.serialization.json.JsonObject(emptyMap())
+        }
+    }
+
+    if (record == null) {
+        Text(
+            text = stringResource(ExtensionsR.string.extensions_config_not_installed),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    } else if (record.manifest.settingsSchema.isEmpty()) {
+        Text(
+            text = stringResource(ExtensionsR.string.extensions_config_empty),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    } else {
+        OutlinedCard {
+            ExtensionSettingsSchemaContent(
+                record = record,
+                values = values,
+                onUpdateValue = { key, value ->
+                    val entry = record.manifest.settingsSchema[key] ?: return@ExtensionSettingsSchemaContent
+                    settingsStore.updateSettingValidated(record.id, entry, value)
+                    refreshTick++
+                },
+            )
+        }
+    }
+
+    TextButton(
+        modifier = Modifier
+            .padding(top = 8.dp)
+            .align(Alignment.End),
+        contentPadding = PaddingValues(
+            end = 16.dp,
+            top = 8.dp,
+            start = 24.dp,
+            bottom = 8.dp,
+        ),
+        onClick = {
+            context.startActivity(
+                Intent(context, SettingsActivity::class.java).apply {
+                    putExtra(
+                        SettingsActivity.EXTRA_ROUTE,
+                        SettingsActivity.ROUTE_EXTENSION_CONFIG,
+                    )
+                    putExtra(
+                        SettingsActivity.EXTRA_EXTENSION_ID,
+                        widget.config.extensionId,
+                    )
+                }
+            )
+        }
+    ) {
+        Text(stringResource(ExtensionsR.string.extensions_config_open_full_settings))
+        Icon(
+            modifier = Modifier
+                .padding(start = ButtonDefaults.IconSpacing)
+                .requiredSize(ButtonDefaults.IconSize),
+            painter = painterResource(R.drawable.open_in_new_20px),
+            contentDescription = null,
+        )
     }
 }
 
@@ -693,6 +781,7 @@ fun ColumnScope.ConfigureAppWidget(
                     is CalendarWidget -> it.copy(id = widget.id)
                     is AppsWidget -> it.copy(id = widget.id)
                     is NotesWidget -> it.copy(id = widget.id)
+                    is DynamicExtensionWidget -> it.copy(id = widget.id)
                 }
                 onWidgetUpdated(updatedWidget)
                 replaceWidget = false

@@ -15,8 +15,8 @@ Este arquivo é o **plano vivo** do Kluzo no GitHub. A especificação técnica 
 | :--- | :--- | :--- | :--- |
 | **Fase 0** | Bootstrap do fork, 100% offline, identidade, READMEs bilíngues e CI/Release | `phase-0-bootstrap` ([PR #1](https://github.com/rafolserver/Kluzo/pull/1)) | ✅ Concluída |
 | **Fase 1** | Busca instantânea + `:services:shizuku` + `:services:termux` | `phase-1-core-bridges` ([PR #2](https://github.com/rafolserver/Kluzo/pull/2)) | ✅ Concluída |
-| **Fase 2** | Núcleo `:core:extensions`, QuickJS, segurança `.kpack` e auditoria SAF | `phase-2-extensions-core` | ✅ Concluída (aguardando merge) |
-| **Fase 3** | Renderizador Compose v1 + comandos de busca + `settingsSchema` | `phase-3-dsl-and-commands` | ⏳ Pendente |
+| **Fase 2** | Núcleo `:core:extensions`, QuickJS, segurança `.kpack` e auditoria SAF | `phase-2-extensions-core` ([PR #3](https://github.com/rafolserver/Kluzo/pull/3)) | ✅ Concluída |
+| **Fase 3** | Renderizador Compose v1 + comandos de busca + `settingsSchema` | `phase-3-dsl-and-commands` | ✅ Concluída (aguardando merge) |
 | **Fase 4** | Extensões de referência (`agua.kpack` e `whatsapp_quick.kpack`) | `phase-4-reference-kpacks` | ⏳ Pendente |
 | **Fase 5** | Skill do fork (`.agents/skills/kluzo-ext-builder/SKILL.md`) | `phase-5-ext-builder-skill` | ⏳ Pendente |
 
@@ -59,7 +59,7 @@ Este arquivo é o **plano vivo** do Kluzo no GitHub. A especificação técnica 
   - Retorno seguro via `PendingIntent.getBroadcast(..., FLAG_MUTABLE | FLAG_UPDATE_CURRENT)` explícito para `BroadcastReceiver` não exportado (`android:exported="false"`) + token aleatório *one-shot* (`executionToken`) + timeout + truncamento de `64 KB` em `stdout`/`stderr`.
 - [x] Adicionar testes unitários (validação de nome de script, token one-shot/expiração, regex de `packageName`, busca sem bloqueio) e validar build + gate `aapt2` zero permissões de rede.
 
-### Fase 2 — Núcleo `:core:extensions` e Segurança (`phase-2-extensions-core`)
+### Fase 2 — Núcleo `:core:extensions` e Segurança (`phase-2-extensions-core`, [PR #3](https://github.com/rafolserver/Kluzo/pull/3))
 - [x] Criar módulo `:core:extensions` e registrar em `settings.gradle.kts`.
 - [x] Parser seguro de `.kpack` (proteção contra Zip Slip, limite total `<= 5 MB`, allowlist de arquivos e sanitização de `assets/*.svg` `<= 64 KB` sem `<script>` ou entidades externas).
 - [x] Validador estrito de `manifest.json` (`schemaVersion: 1`, `engineApiVersion: 1`, `reason` obrigatório em toda capability) + cálculo e verificação determinística de `SHA-256` na instalação e antes de carregar `main.js`.
@@ -73,16 +73,16 @@ Este arquivo é o **plano vivo** do Kluzo no GitHub. A especificação técnica 
 - [x] Testes unitários completos para parser, sanitizador SVG, `SHA-256`, timeout/heap do QuickJS e `CapabilityGate` fail-closed + validação `aapt2`.
 
 ### Fase 3 — UI Compose Declarativa + Comandos + `settingsSchema` (`phase-3-dsl-and-commands`)
-- [ ] Renderizador Compose v1 (`engineApiVersion: 1`) cobrindo todos os 24 nós:
+- [x] Renderizador Compose v1 (`engineApiVersion: 1`) cobrindo todos os 24 nós:
   - Layout: `column`, `row`, `box`, `grid`, `scroll_row`, `spacer`, `divider`.
   - Exibição: `text`, `icon`, `badge`, `chip`, `progress_bar`, `progress_ring`, `sparkline`, `heatmap`.
   - Desenho livre: `canvas` vetorial (`rect`, `round_rect`, `circle`, `arc`, `line`, `path` SVG, `text`, com suporte explícito a `clip` SVG).
   - Interação: `button` e `tonal_button` (com `weight`), `icon_button`, `checkbox`, `switch`, `slider`, `text_input`, `clickable`.
   - Animações leves (`transition` → `animateFloatAsState`), tokens semânticos Material You e validação de árvore (profundidade máxima 12, máximo 250 nós).
-- [ ] Encaixar `DynamicExtensionWidget` com diff mínimo em `Widget.kt`, `WidgetsService.kt` e `WidgetItem.kt`.
-- [ ] Criar módulo `:services:extensions` (registro, `ExtensionCommandRepository`, agendador local de lembretes, importador SAF) e encaixar `ExtensionCommandRepository` em `SearchService.kt` (proteção contra ReDoS, limite de entrada `512` chars).
-- [ ] Gerador nativo de tela Compose para `settingsSchema` (`string`, `integer`, `number`, `boolean`, `enum`, `time`, `string_list` e **`contact_alias_map`** com picker nativo de contatos e escolha do número exato).
-- [ ] Testes unitários do validador da árvore UI, matcher de comandos e `settingsSchema` + validação `aapt2`.
+- [x] Encaixar `DynamicExtensionWidget` com diff mínimo em `Widget.kt`, `WidgetsService.kt` e `WidgetItem.kt`.
+- [x] Criar módulo `:services:extensions` (registro, `ExtensionCommandRepository`, agendador local de lembretes, importador SAF) e encaixar `ExtensionCommandRepository` em `SearchService.kt` (proteção contra ReDoS, limite de entrada `512` chars).
+- [x] Gerador nativo de tela Compose para `settingsSchema` (`string`, `integer`, `number`, `boolean`, `enum`, `time`, `string_list` e **`contact_alias_map`** com picker nativo de contatos e escolha do número exato).
+- [x] Testes unitários do validador da árvore UI, matcher de comandos e `settingsSchema` + validação `aapt2`.
 
 ### Fase 4 — Extensões de Referência (`phase-4-reference-kpacks`)
 - [ ] Empacotar e testar ponta a ponta `com.rafol.kluzo.agua.kpack` (usando `ctx.localDate()`, `canvas` de gota com `clip`, `sparkline` 7 dias, `ctx.ui.toast()`, lembretes locais e comando `agua <ml>`).

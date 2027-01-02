@@ -38,6 +38,7 @@ import de.mm20.launcher2.plugins.servicesPluginsModule
 import de.mm20.launcher2.preferences.preferencesModule
 import de.mm20.launcher2.profiles.profilesModule
 import de.mm20.launcher2.searchactions.searchActionsModule
+import de.mm20.launcher2.services.extensions.extensionsServiceModule
 import de.mm20.launcher2.services.favorites.favoritesModule
 import de.mm20.launcher2.services.shizuku.shizukuModule
 import de.mm20.launcher2.services.tags.servicesTagsModule
@@ -108,6 +109,7 @@ class LauncherApplication : Application(), CoroutineScope, ImageLoaderFactory {
                     shizukuModule,
                     termuxModule,
                     extensionsModule,
+                    extensionsServiceModule,
                 )
             )
         }

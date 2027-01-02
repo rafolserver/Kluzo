@@ -29,8 +29,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import de.mm20.launcher2.extensions.storage.ExtensionRegistry
 import de.mm20.launcher2.ui.R
 import de.mm20.launcher2.ui.component.LauncherCard
+import de.mm20.launcher2.ui.extensions.ExtensionWidgetHost
 import de.mm20.launcher2.ui.launcher.sheets.ConfigureWidgetSheet
 import de.mm20.launcher2.ui.launcher.widgets.calendar.CalendarWidget
 import de.mm20.launcher2.ui.launcher.widgets.external.AppWidget
@@ -42,10 +44,13 @@ import de.mm20.launcher2.ui.theme.transparency.transparency
 import de.mm20.launcher2.widgets.AppWidget
 import de.mm20.launcher2.widgets.CalendarWidget
 import de.mm20.launcher2.widgets.AppsWidget
+import de.mm20.launcher2.widgets.DynamicExtensionWidget
 import de.mm20.launcher2.widgets.MusicWidget
 import de.mm20.launcher2.widgets.NotesWidget
 import de.mm20.launcher2.widgets.WeatherWidget
 import de.mm20.launcher2.widgets.Widget
+import androidx.compose.runtime.collectAsState
+import org.koin.compose.koinInject
 
 @Composable
 fun WidgetItem(
@@ -59,6 +64,19 @@ fun WidgetItem(
     onDragStopped: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val extensionRegistry = koinInject<ExtensionRegistry>()
+    val installedExtensions by extensionRegistry.extensions.collectAsState()
+    val hasOptions = remember(widget, installedExtensions) {
+        if (widget is DynamicExtensionWidget) {
+            installedExtensions
+                .firstOrNull { it.id == widget.config.extensionId }
+                ?.manifest
+                ?.settingsSchema
+                ?.isNotEmpty() == true
+        } else {
+            true
+        }
+    }
 
     var configure by rememberSaveable { mutableStateOf(false) }
 
@@ -106,13 +124,15 @@ fun WidgetItem(
                         overflow = TextOverflow.Ellipsis,
                         maxLines = 1
                     )
-                    IconButton(onClick = {
-                        configure = true
-                    }) {
-                        Icon(
-                            painterResource(R.drawable.tune_24px),
-                            contentDescription = stringResource(R.string.settings)
-                        )
+                    if (hasOptions) {
+                        IconButton(onClick = {
+                            configure = true
+                        }) {
+                            Icon(
+                                painterResource(R.drawable.tune_24px),
+                                contentDescription = stringResource(R.string.settings)
+                            )
+                        }
                     }
                     IconButton(onClick = { onWidgetRemove() }) {
                         Icon(
@@ -154,14 +174,20 @@ fun WidgetItem(
                             onWidgetRemove = onWidgetRemove,
                         )
                     }
+
+                    is DynamicExtensionWidget -> {
+                        ExtensionWidgetHost(widget)
+                    }
                 }
             }
         }
     }
-    ConfigureWidgetSheet(
-        expanded = configure,
-        widget = widget,
-        onWidgetUpdated = onWidgetUpdate,
-        onDismiss = { configure = false },
-    )
+    if (hasOptions) {
+        ConfigureWidgetSheet(
+            expanded = configure,
+            widget = widget,
+            onWidgetUpdated = onWidgetUpdate,
+            onDismiss = { configure = false },
+        )
+    }
 }

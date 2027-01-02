@@ -71,4 +71,51 @@
     <string name="extensions_error_generic">Pacote de extensão inválido: %1$s</string>
     <string name="extensions_ok">OK</string>
     <string name="extensions_close">Fechar</string>
+
+    <string name="extensions_configure_button">Configurar</string>
+    <string name="extensions_config_title">Configurar %1$s</string>
+    <string name="extensions_config_empty">Esta extensão não possui opções configuráveis.</string>
+    <string name="extensions_config_not_installed">Esta extensão não está instalada.</string>
+    <string name="extensions_config_save">Guardar</string>
+    <string name="extensions_config_add">Adicionar</string>
+    <string name="extensions_config_edit">Editar</string>
+    <string name="extensions_config_not_set">Não definido</string>
+    <string name="extensions_config_range_hint">Intervalo: %1$s a %2$s</string>
+    <string name="extensions_config_min_hint">Mínimo: %1$s</string>
+    <string name="extensions_config_max_hint">Máximo: %1$s</string>
+    <string name="extensions_config_invalid_integer">Digite um número inteiro válido.</string>
+    <string name="extensions_config_invalid_number">Digite um número válido.</string>
+    <string name="extensions_config_invalid_range">O valor está fora do intervalo permitido.</string>
+    <string name="extensions_config_list_empty">Nenhum item adicionado ainda.</string>
+    <string name="extensions_config_list_add_placeholder">Novo item</string>
+    <string name="extensions_config_list_count_one">%1$d item</string>
+    <string name="extensions_config_list_count_many">%1$d itens</string>
+    <string name="extensions_config_open_full_settings">Abrir definições da extensão</string>
+
+    <string name="extensions_alias_add_button">Adicionar apelido</string>
+    <string name="extensions_alias_empty">Nenhum apelido de contacto configurado ainda.</string>
+    <string name="extensions_alias_count_one">%1$d apelido</string>
+    <string name="extensions_alias_count_many">%1$d apelidos</string>
+    <string name="extensions_alias_dialog_title">Guardar apelido de contacto</string>
+    <string name="extensions_alias_input_label">Apelido curto (ex.: m, ana, tr)</string>
+    <string name="extensions_alias_phone_label">Escolha o número</string>
+    <string name="extensions_alias_no_phone">Este contacto não tem nenhum telefone guardado.</string>
+    <string name="extensions_alias_permission_denied">A permissão de contactos é necessária para escolher um contacto.</string>
+    <string name="extensions_alias_invalid">Digite um apelido válido sem dois-pontos (1 a 32 caracteres).</string>
+
+    <string name="extensions_widget_error_title">Widget da extensão indisponível</string>
+    <string name="extensions_widget_error_timeout">Tempo esgotado na execução (limite de 250 ms).</string>
+    <string name="extensions_widget_error_oom">Limite de memória excedido (limite de 8 MB).</string>
+    <string name="extensions_widget_error_security">Bloqueado por segurança: %1$s</string>
+    <string name="extensions_widget_error_integrity">Os ficheiros foram alterados. Reaprove nas Definições.</string>
+    <string name="extensions_widget_error_disabled">Extensão desativada. Ative nas Definições.</string>
+    <string name="extensions_widget_error_invalid_ui">Layout inválido do widget: %1$s</string>
+    <string name="extensions_widget_error_script">Erro no script: %1$s</string>
+    <string name="extensions_widget_error_missing">A extensão já não está instalada.</string>
+    <string name="extensions_widget_retry">Tentar novamente</string>
+    <string name="extensions_widget_open_settings">Gerir extensões</string>
+
+    <string name="extensions_notification_channel_name">Lembretes de extensões</string>
+    <string name="extensions_notification_channel_description">Lembretes locais offline agendados pelas extensões .kpack instaladas.</string>
+    <string name="extensions_search_command_label">Comando de extensão</string>
 </resources>

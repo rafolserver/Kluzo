@@ -27,7 +27,7 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0"
 
       - name: Run unit tests
-        run: ./gradlew :core:base:testDebugUnitTest :core:extensions:testDebugUnitTest :data:locations:testDebugUnitTest :data:applications:testDebugUnitTest :data:customattrs:testDebugUnitTest :services:search:testDebugUnitTest :services:shizuku:testDebugUnitTest :services:termux:testDebugUnitTest
+        run: ./gradlew :core:base:testDebugUnitTest :core:extensions:testDebugUnitTest :services:extensions:testDebugUnitTest :data:locations:testDebugUnitTest :data:applications:testDebugUnitTest :data:customattrs:testDebugUnitTest :services:search:testDebugUnitTest :services:shizuku:testDebugUnitTest :services:termux:testDebugUnitTest
 
       - name: Build Debug & Release APKs
         run: ./gradlew :app:app:assembleDefaultDebug :app:app:assembleDefaultRelease

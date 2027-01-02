@@ -2,6 +2,11 @@ package de.mm20.launcher2.extensions.storage
 
 import de.mm20.launcher2.extensions.ExtensionConstants
 import de.mm20.launcher2.extensions.model.ExtensionManifest
+import de.mm20.launcher2.extensions.model.ExtensionSettingSchemaEntry
+import de.mm20.launcher2.extensions.settings.ExtensionSettingsValidator
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -12,6 +17,8 @@ class ExtensionSettingsStore(
 ) {
     private val lock = Any()
     private val json = Json { ignoreUnknownKeys = false }
+    private val _changes = MutableSharedFlow<String>(extraBufferCapacity = 32)
+    val changes: SharedFlow<String> = _changes.asSharedFlow()
 
     fun getMergedSettings(extensionId: String, manifest: ExtensionManifest): JsonObject {
         val persisted = synchronized(lock) { readSettingsLocked(extensionId) }
@@ -31,6 +38,31 @@ class ExtensionSettingsStore(
             val current = readSettingsLocked(extensionId).toMutableMap()
             current[key] = value
             ExtensionRegistry.atomicWriteText(settingsFile(extensionId), JsonObject(current).toString())
+        }
+        _changes.tryEmit(extensionId)
+    }
+
+    fun updateSettingValidated(
+        extensionId: String,
+        entry: ExtensionSettingSchemaEntry,
+        value: JsonElement,
+    ): JsonElement {
+        val validated = ExtensionSettingsValidator.validateValue(entry, value)
+        updateSetting(extensionId, entry.key, validated)
+        return validated
+    }
+
+    fun resetSetting(extensionId: String, key: String) {
+        val changed = synchronized(lock) {
+            val current = readSettingsLocked(extensionId).toMutableMap()
+            val removed = current.remove(key) != null
+            if (removed) {
+                ExtensionRegistry.atomicWriteText(settingsFile(extensionId), JsonObject(current).toString())
+            }
+            removed
+        }
+        if (changed) {
+            _changes.tryEmit(extensionId)
         }
     }
 

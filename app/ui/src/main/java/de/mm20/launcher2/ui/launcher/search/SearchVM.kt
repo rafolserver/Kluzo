@@ -41,6 +41,8 @@ import de.mm20.launcher2.search.isUnspecified
 import de.mm20.launcher2.searchable.SavableSearchableRepository
 import de.mm20.launcher2.searchable.VisibilityLevel
 import de.mm20.launcher2.searchactions.actions.SearchAction
+import de.mm20.launcher2.services.extensions.commands.ExtensionCommandRepository
+import de.mm20.launcher2.services.extensions.commands.ExtensionCommandResult
 import de.mm20.launcher2.services.favorites.FavoritesService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -71,6 +73,7 @@ class SearchVM : ViewModel(), KoinComponent {
     private val locationSearchSettings: LocationSearchSettings by inject()
     private val devicePoseProvider: DevicePoseProvider by inject()
     private val searchFilterSettings: SearchFilterSettings by inject()
+    private val extensionCommandRepository: ExtensionCommandRepository by inject()
 
     val launchOnEnter = searchUiSettings.launchOnEnter
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
@@ -110,6 +113,7 @@ class SearchVM : ViewModel(), KoinComponent {
     val calculatorResults = mutableStateListOf<Calculator>()
     val unitConverterResults = mutableStateListOf<UnitConverter>()
     val searchActionResults = mutableStateListOf<SearchAction>()
+    val extensionCommandResults = mutableStateListOf<ExtensionCommandResult>()
     val locationResults = mutableStateListOf<Location>()
 
     var previousResults: SearchResults? = null
@@ -141,9 +145,18 @@ class SearchVM : ViewModel(), KoinComponent {
         search("", forceRestart = true)
     }
 
+    fun executeExtensionCommand(result: ExtensionCommandResult) {
+        viewModelScope.launch {
+            extensionCommandRepository.executeAction(result)
+        }
+    }
+
     fun launchBestMatchOrAction(context: Context) {
         val bestMatch = bestMatch.value
-        if (bestMatch is SavableSearchable) {
+        if (bestMatch is ExtensionCommandResult) {
+            executeExtensionCommand(bestMatch)
+            return
+        } else if (bestMatch is SavableSearchable) {
             bestMatch.launch(context, null)
             favoritesService.reportLaunch(bestMatch)
             return
@@ -246,6 +259,7 @@ class SearchVM : ViewModel(), KoinComponent {
                         previousResults = SearchResults(apps = apps)
 
                         searchActionResults.clear()
+                        extensionCommandResults.clear()
                         appResults.updateItems(apps.distinctBy { it.key })
                         workAppResults.updateItems(workApps.distinctBy { it.key })
                         privateSpaceAppResults.updateItems(privateApps.distinctBy { it.key })
@@ -318,9 +332,13 @@ class SearchVM : ViewModel(), KoinComponent {
                         if (results.searchActions != null) {
                             searchActionResults.updateItems(results.searchActions!!)
                         }
+                        if (results.extensionCommands != null) {
+                            extensionCommandResults.updateItems(results.extensionCommands!!)
+                        }
 
                         if (launchOnEnter.value) {
                             bestMatch.value = when {
+                                extensionCommandResults.isNotEmpty() -> extensionCommandResults.first()
                                 appResults.isNotEmpty() -> appResults.first()
                                 appShortcutResults.isNotEmpty() -> appShortcutResults.first()
                                 calendarResults.isNotEmpty() -> calendarResults.first()

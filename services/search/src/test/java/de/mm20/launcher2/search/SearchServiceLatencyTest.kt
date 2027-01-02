@@ -180,4 +180,87 @@ class SearchServiceLatencyTest {
         assertEquals(listOf("app://fast", "app://tagged"), mergedApps.map { it.key })
         collectJob.cancel()
     }
+
+    @Test
+    fun emitsAppsImmediatelyWhileExtensionCommandsAreSlow() = runTest {
+        val extGate = CompletableDeferred<List<de.mm20.launcher2.services.extensions.commands.ExtensionCommandResult>>()
+        val fastApp = FakeApp(key = "app://fast", label = "Fast App")
+        val cmdResult = de.mm20.launcher2.services.extensions.commands.ExtensionCommandResult(
+            extensionId = "com.rafol.kluzo.agua",
+            extensionName = "Água",
+            commandId = "agua_add",
+            id = "cmd-1",
+            title = "Registrar +300 ml",
+            action = de.mm20.launcher2.services.extensions.commands.ExtensionCommandAction("add"),
+        )
+        val extRepo = object : de.mm20.launcher2.services.extensions.commands.ExtensionCommandRepository {
+            override fun search(query: String) = flow { emit(extGate.await()) }
+            override suspend fun executeAction(
+                result: de.mm20.launcher2.services.extensions.commands.ExtensionCommandResult
+            ) = error("Unused")
+        }
+
+        val service = SearchServiceImpl.createForTesting(
+            appRepository = object : SearchableRepository<Application> {
+                override fun search(query: String, allowNetwork: Boolean): Flow<ImmutableList<Application>> =
+                    flowOf(persistentListOf(fastApp))
+            },
+            appShortcutRepository = emptyRepo(),
+            calendarRepository = emptyRepo(),
+            contactRepository = emptyRepo(),
+            fileRepository = emptyRepo(),
+            articleRepository = emptyRepo(),
+            locationRepository = emptyRepo(),
+            unitConverterRepository = object : UnitConverterRepository {
+                override fun search(query: String): Flow<UnitConverter?> = flowOf(null)
+                override suspend fun getAvailableConverters(includeCurrencies: Boolean): List<Converter> = emptyList()
+            },
+            calculatorRepository = object : CalculatorRepository {
+                override fun search(query: String): Flow<Calculator?> = flowOf(null)
+            },
+            websiteRepository = emptyRepo(),
+            searchActionService = object : SearchActionService {
+                override suspend fun search(query: String): Flow<ImmutableList<SearchAction>> =
+                    flowOf(persistentListOf())
+                override fun getSearchActionBuilders(): Flow<List<SearchActionBuilder>> = emptyFlow()
+                override fun getDisabledActionBuilders(): Flow<List<SearchActionBuilder>> = emptyFlow()
+                override fun saveSearchActionBuilders(builders: List<SearchActionBuilder>) {}
+                override suspend fun importWebsearch(url: String, iconSize: Int): CustomWebsearchActionBuilder? = null
+                override suspend fun getSearchActivities(): List<ComponentName> = emptyList()
+                override suspend fun createIcon(uri: Uri, size: Int): String? = null
+            },
+            customAttributesRepository = SlowCustomAttributesRepository(
+                snapshot = CustomLabelsAndTagsSnapshot(),
+                searchGate = CompletableDeferred(persistentListOf()),
+            ),
+            profilesProvider = { flowOf(emptyList()) },
+            extensionCommandRepository = extRepo,
+        )
+
+        val filters = SearchFilters(
+            apps = true,
+            shortcuts = false,
+            contacts = false,
+            events = false,
+            files = false,
+            tools = false,
+            websites = false,
+            articles = false,
+            places = false,
+        )
+
+        val emitted = mutableListOf<SearchResults>()
+        val collectJob = backgroundScope.launch {
+            service.search("agua 300", filters).collect { emitted.add(it) }
+        }
+        runCurrent()
+
+        assertEquals(listOf("app://fast"), emitted.lastOrNull { it.apps != null }?.apps?.map { it.key })
+
+        extGate.complete(listOf(cmdResult))
+        runCurrent()
+
+        assertEquals(listOf("cmd-1"), emitted.last().extensionCommands?.map { it.id })
+        collectJob.cancel()
+    }
 }
