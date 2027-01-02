@@ -44,7 +44,11 @@ internal class TextClassifierImpl : TextClassifier {
             url = urlStr.toUri()
         }
 
-        val parsedDate = parseDate(context, trimmedQuery)
+        val parsedDate = parseDate(
+            context = context,
+            trimmedQuery = trimmedQuery,
+            allowNaturalTime = email == null && url == null,
+        )
 
         if (parsedDate != null) {
             return parsedDate.copy(
@@ -63,7 +67,8 @@ internal class TextClassifierImpl : TextClassifier {
 
     private fun parseDate(
         context: Context,
-        trimmedQuery: String
+        trimmedQuery: String,
+        allowNaturalTime: Boolean,
     ): TextClassificationResult? {
         val dateFormat = SimpleDateFormat(
             DateFormat.getBestDateTimePattern(
@@ -121,6 +126,16 @@ internal class TextClassifierImpl : TextClassifier {
             // Not a date either
         }
 
+        if (allowNaturalTime) {
+            NaturalTimeParser.parseAlarm(trimmedQuery)?.let { parsed ->
+                return TextClassificationResult(
+                    text = trimmedQuery,
+                    time = parsed.time,
+                    alarmMessage = parsed.message,
+                )
+            }
+        }
+
         dateFormat.applyPattern(
             DateFormat.getBestDateTimePattern(
                 Locale.getDefault(),
@@ -157,46 +172,25 @@ internal class TextClassifierImpl : TextClassifier {
             // Not a 24h time
         }
 
-        // Timespans are limited to 9 digits so that parsing the value and creating the Duration
-        // below can't overflow.
-        val seconds = context.getString(R.string.unit_second_symbol)
-        val secondsMatch = Regex("^([0-9]{1,9})\\s?${Regex.escape(seconds)}$").find(trimmedQuery)
-        if (secondsMatch != null) {
-            val value = secondsMatch.groups[1]!!.value.toLong()
-            return TextClassificationResult(
-                text = trimmedQuery,
-                timespan = Duration.ofSeconds(value)
-            )
-        }
+        if (allowNaturalTime) {
+            val seconds = context.getString(R.string.unit_second_symbol)
+            val days = context.getString(R.string.unit_day_symbol)
+            val minutes = context.getString(R.string.unit_minute_symbol)
+            val hours = context.getString(R.string.unit_hour_symbol)
 
-        val days = context.getString(R.string.unit_day_symbol)
-        val daysMatch = Regex("^([0-9]{1,9})\\s?${Regex.escape(days)}$").find(trimmedQuery)
-        if (daysMatch != null) {
-            val value = daysMatch.groups[1]!!.value.toLong()
-            return TextClassificationResult(
-                text = trimmedQuery,
-                timespan = Duration.ofDays(value)
-            )
-        }
-
-        val minutes = context.getString(R.string.unit_minute_symbol)
-        val minutesMatch = Regex("^([0-9]{1,9})\\s?${Regex.escape(minutes)}$").find(trimmedQuery)
-        if (minutesMatch != null) {
-            val value = minutesMatch.groups[1]!!.value.toLong()
-            return TextClassificationResult(
-                text = trimmedQuery,
-                timespan = Duration.ofMinutes(value)
-            )
-        }
-
-        val hours = context.getString(R.string.unit_hour_symbol)
-        val hoursMatch = Regex("^([0-9]{1,9})\\s?${Regex.escape(hours)}$").find(trimmedQuery)
-        if (hoursMatch != null) {
-            val value = hoursMatch.groups[1]!!.value.toLong()
-            return TextClassificationResult(
-                text = trimmedQuery,
-                timespan = Duration.ofHours(value)
-            )
+            NaturalTimeParser.parseTimer(
+                query = trimmedQuery,
+                secondUnit = seconds,
+                minuteUnit = minutes,
+                hourUnit = hours,
+                dayUnit = days,
+            )?.let { parsed ->
+                return TextClassificationResult(
+                    text = trimmedQuery,
+                    timespan = parsed.duration,
+                    timerMessage = parsed.message,
+                )
+            }
         }
 
         return null
@@ -208,7 +202,9 @@ data class TextClassificationResult(
     val email: String? = null,
     val phoneNumber: String? = null,
     val time: LocalTime? = null,
+    val alarmMessage: String? = null,
     val date: LocalDate? = null,
     val timespan: Duration? = null,
+    val timerMessage: String? = null,
     val url: Uri? = null,
 )

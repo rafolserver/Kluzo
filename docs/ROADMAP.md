@@ -16,7 +16,8 @@ Este arquivo é o **plano vivo** do Kluzo no GitHub. A especificação técnica 
 | **Fase 0** | Bootstrap do fork, 100% offline, identidade, READMEs bilíngues e CI/Release | `phase-0-bootstrap` ([PR #1](https://github.com/rafolserver/Kluzo/pull/1)) | ✅ Concluída |
 | **Fase 1** | Busca instantânea + `:services:shizuku` + `:services:termux` | `phase-1-core-bridges` ([PR #2](https://github.com/rafolserver/Kluzo/pull/2)) | ✅ Concluída |
 | **Fase 2** | Núcleo `:core:extensions`, QuickJS, segurança `.kpack` e auditoria SAF | `phase-2-extensions-core` ([PR #3](https://github.com/rafolserver/Kluzo/pull/3)) | ✅ Concluída |
-| **Fase 3** | Renderizador Compose v1 + comandos de busca + `settingsSchema` | `phase-3-dsl-and-commands` | ✅ Concluída (aguardando merge) |
+| **Fase 3** | Renderizador Compose v1 + comandos de busca + `settingsSchema` | `phase-3-dsl-and-commands` ([PR #4](https://github.com/rafolserver/Kluzo/pull/4)) | ✅ Concluída |
+| **Fase 3.5** | Sintaxe natural nativa de alarme e temporizador com etiqueta | `phase-3-5-natural-alarm-syntax` | ✅ Concluída (aguardando merge) |
 | **Fase 4** | Extensões de referência (`agua.kpack` e `whatsapp_quick.kpack`) | `phase-4-reference-kpacks` | ⏳ Pendente |
 | **Fase 5** | Skill do fork (`.agents/skills/kluzo-ext-builder/SKILL.md`) | `phase-5-ext-builder-skill` | ⏳ Pendente |
 
@@ -72,7 +73,7 @@ Este arquivo é o **plano vivo** do Kluzo no GitHub. A especificação técnica 
 - [x] Importador via SAF para `context.filesDir/extensions/<id>/` (sem ler de `/sdcard` em runtime), **Tela de Auditoria e Confirmação** (nome, id, versão, SHA-256, capabilities + `reason`, diff em atualizações e aviso offline) e gerenciador de extensões (ativar/desativar/reaprovar/remover).
 - [x] Testes unitários completos para parser, sanitizador SVG, `SHA-256`, timeout/heap do QuickJS e `CapabilityGate` fail-closed + validação `aapt2`.
 
-### Fase 3 — UI Compose Declarativa + Comandos + `settingsSchema` (`phase-3-dsl-and-commands`)
+### Fase 3 — UI Compose Declarativa + Comandos + `settingsSchema` (`phase-3-dsl-and-commands`, [PR #4](https://github.com/rafolserver/Kluzo/pull/4))
 - [x] Renderizador Compose v1 (`engineApiVersion: 1`) cobrindo todos os 24 nós:
   - Layout: `column`, `row`, `box`, `grid`, `scroll_row`, `spacer`, `divider`.
   - Exibição: `text`, `icon`, `badge`, `chip`, `progress_bar`, `progress_ring`, `sparkline`, `heatmap`.
@@ -83,6 +84,11 @@ Este arquivo é o **plano vivo** do Kluzo no GitHub. A especificação técnica 
 - [x] Criar módulo `:services:extensions` (registro, `ExtensionCommandRepository`, agendador local de lembretes, importador SAF) e encaixar `ExtensionCommandRepository` em `SearchService.kt` (proteção contra ReDoS, limite de entrada `512` chars).
 - [x] Gerador nativo de tela Compose para `settingsSchema` (`string`, `integer`, `number`, `boolean`, `enum`, `time`, `string_list` e **`contact_alias_map`** com picker nativo de contatos e escolha do número exato).
 - [x] Testes unitários do validador da árvore UI, matcher de comandos e `settingsSchema` + validação `aapt2`.
+
+### Fase 3.5 — Sintaxe Natural Nativa de Alarme e Temporizador (`phase-3-5-natural-alarm-syntax`)
+- [x] Criar `NaturalTimeParser.kt` (Kotlin puro, offline) reconhecendo horários brasileiros e naturais com ou sem etiqueta (ex.: `desligar a máquina 18h30`, `desligar a máquina às 18h`, `18h30 desligar a máquina`, `reunião 6:30 pm`, `18h30`, `às 18h`, `18hs`, `macarrão 15 min`, preservando `2h`/`2 horas` como temporizador).
+- [x] Enviar `AlarmClock.EXTRA_MESSAGE` em `SetAlarmAction` e `TimerAction`, exibir o horário formatado (`HH:mm`) no chip do alarme e exigir duração positiva (`1..86400s`) no temporizador.
+- [x] Adicionar testes unitários em `data/search-actions` (`NaturalTimeParserTest`), incluir `:data:search-actions:testDebugUnitTest` no `.github/workflows/ci.yml` e validar builds + gate `aapt2` zero permissões de rede.
 
 ### Fase 4 — Extensões de Referência (`phase-4-reference-kpacks`)
 - [ ] Empacotar e testar ponta a ponta `com.rafol.kluzo.agua.kpack` (usando `ctx.localDate()`, `canvas` de gota com `clip`, `sparkline` 7 dias, `ctx.ui.toast()`, lembretes locais e comando `agua <ml>`).

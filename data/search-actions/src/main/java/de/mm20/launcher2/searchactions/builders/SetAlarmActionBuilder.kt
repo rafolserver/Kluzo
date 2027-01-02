@@ -6,7 +6,7 @@ import de.mm20.launcher2.searchactions.TextClassificationResult
 import de.mm20.launcher2.searchactions.actions.SearchAction
 import de.mm20.launcher2.searchactions.actions.SearchActionIcon
 import de.mm20.launcher2.searchactions.actions.SetAlarmAction
-import java.time.LocalDate
+import java.util.Locale
 
 class SetAlarmActionBuilder(
     override val label: String
@@ -20,12 +20,13 @@ class SetAlarmActionBuilder(
     override val icon: SearchActionIcon = SearchActionIcon.Alarm
 
     override fun build(context: Context, classifiedQuery: TextClassificationResult): SearchAction? {
-        if (classifiedQuery.time != null) {
-            return SetAlarmAction(
-                context.getString(R.string.search_action_alarm), classifiedQuery.time
-            )
-        }
-        return null
+        val time = classifiedQuery.time ?: return null
+        val formattedTime = String.format(Locale.US, "%02d:%02d", time.hour, time.minute)
+        return SetAlarmAction(
+            label = "${context.getString(R.string.search_action_alarm)} · $formattedTime",
+            time = time,
+            message = classifiedQuery.alarmMessage,
+        )
     }
 
 }

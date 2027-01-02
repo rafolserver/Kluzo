@@ -19,9 +19,11 @@ class TimerActionBuilder(
 
     override fun build(context: Context, classifiedQuery: TextClassificationResult): SearchAction? {
         // Maximum time span for a timer is 24 hours, see https://developer.android.com/reference/android/provider/AlarmClock#EXTRA_LENGTH
-        if (classifiedQuery.timespan != null && classifiedQuery.timespan.seconds <= 86400) {
+        if (classifiedQuery.timespan != null && classifiedQuery.timespan.seconds in 1..86400) {
             return TimerAction(
-                context.getString(R.string.search_action_timer), classifiedQuery.timespan
+                label = context.getString(R.string.search_action_timer),
+                length = classifiedQuery.timespan,
+                message = classifiedQuery.timerMessage,
             )
         }
         return null
