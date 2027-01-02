@@ -17,7 +17,8 @@ Este arquivo é o **plano vivo** do Kluzo no GitHub. A especificação técnica 
 | **Fase 1** | Busca instantânea + `:services:shizuku` + `:services:termux` | `phase-1-core-bridges` ([PR #2](https://github.com/rafolserver/Kluzo/pull/2)) | ✅ Concluída |
 | **Fase 2** | Núcleo `:core:extensions`, QuickJS, segurança `.kpack` e auditoria SAF | `phase-2-extensions-core` ([PR #3](https://github.com/rafolserver/Kluzo/pull/3)) | ✅ Concluída |
 | **Fase 3** | Renderizador Compose v1 + comandos de busca + `settingsSchema` | `phase-3-dsl-and-commands` ([PR #4](https://github.com/rafolserver/Kluzo/pull/4)) | ✅ Concluída |
-| **Fase 3.5** | Sintaxe natural nativa de alarme e temporizador com etiqueta | `phase-3-5-natural-alarm-syntax` | ✅ Concluída (aguardando merge) |
+| **Fase 3.5** | Sintaxe natural nativa de alarme e temporizador com etiqueta | `phase-3-5-natural-alarm-syntax` ([PR #5](https://github.com/rafolserver/Kluzo/pull/5)) | ✅ Concluída |
+| **Fase 3.6** | Pasta do Kluzo ("Nada se perde"): auto-backup SAF, extensões, papel de parede e restauração no 1º acesso | `phase-3-6-kluzo-folder-sync` | ✅ Concluída (aguardando merge) |
 | **Fase 4** | Extensões de referência (`agua.kpack` e `whatsapp_quick.kpack`) | `phase-4-reference-kpacks` | ⏳ Pendente |
 | **Fase 5** | Skill do fork (`.agents/skills/kluzo-ext-builder/SKILL.md`) | `phase-5-ext-builder-skill` | ⏳ Pendente |
 
@@ -85,10 +86,17 @@ Este arquivo é o **plano vivo** do Kluzo no GitHub. A especificação técnica 
 - [x] Gerador nativo de tela Compose para `settingsSchema` (`string`, `integer`, `number`, `boolean`, `enum`, `time`, `string_list` e **`contact_alias_map`** com picker nativo de contatos e escolha do número exato).
 - [x] Testes unitários do validador da árvore UI, matcher de comandos e `settingsSchema` + validação `aapt2`.
 
-### Fase 3.5 — Sintaxe Natural Nativa de Alarme e Temporizador (`phase-3-5-natural-alarm-syntax`)
+### Fase 3.5 — Sintaxe Natural Nativa de Alarme e Temporizador (`phase-3-5-natural-alarm-syntax`, [PR #5](https://github.com/rafolserver/Kluzo/pull/5))
 - [x] Criar `NaturalTimeParser.kt` (Kotlin puro, offline) reconhecendo horários brasileiros e naturais com ou sem etiqueta (ex.: `desligar a máquina 18h30`, `desligar a máquina às 18h`, `18h30 desligar a máquina`, `reunião 6:30 pm`, `18h30`, `às 18h`, `18hs`, `macarrão 15 min`, preservando `2h`/`2 horas` como temporizador).
 - [x] Enviar `AlarmClock.EXTRA_MESSAGE` em `SetAlarmAction` e `TimerAction`, exibir o horário formatado (`HH:mm`) no chip do alarme e exigir duração positiva (`1..86400s`) no temporizador.
 - [x] Adicionar testes unitários em `data/search-actions` (`NaturalTimeParserTest`), incluir `:data:search-actions:testDebugUnitTest` no `.github/workflows/ci.yml` e validar builds + gate `aapt2` zero permissões de rede.
+
+### Fase 3.6 — Pasta do Kluzo ("Nada se perde") (`phase-3-6-kluzo-folder-sync`)
+- [x] Estender `BackupManager` (mutex de concorrência, helpers `backupToFile` / `restoreFromFile` / `readBackupMetaFromFile` e proteção Zip Slip) e expor `LauncherSettingsObserver` + fluxos de alteração/exportação verificada em `:core:extensions`.
+- [x] Implementar `ExtensionBackupComponent` (`Backupable` gravando `kluzo_extensions.zip` com pacotes `.kpack` verificados por `SHA-256`, `enabled`, `state.json` e `settings.json`, com rejeição *fail-closed* de pacotes adulterados).
+- [x] Implementar `KluzoFolderSyncManager` + `SafKluzoFolderStorage` + `KluzoWallpaperBridge` + `KluzoFolderSyncWorker` (100% offline, rotação `kluzo-backup.prev.kvaesitso`, espelho `extensions/<id>.kpack`, `kluzo-meta.json`, captura/restauração/seleção de papel de parede, debounce automático e flush em `onStop()`).
+- [x] Diálogo **Pasta do Kluzo** no primeiro acesso do launcher (`KluzoFolderOnboardingDialog`) para restaurar ou conectar pasta logo ao abrir, além da nova seção **Pasta do Kluzo (Nada se perde)** em **Configurações → Backup**.
+- [x] Testes unitários completos (`ExtensionBackupAndFolderSyncTest`) + validação `aapt2` zero permissões de rede.
 
 ### Fase 4 — Extensões de Referência (`phase-4-reference-kpacks`)
 - [ ] Empacotar e testar ponta a ponta `com.rafol.kluzo.agua.kpack` (usando `ctx.localDate()`, `canvas` de gota com `clip`, `sparkline` 7 dias, `ctx.ui.toast()`, lembretes locais e comando `agua <ml>`).
