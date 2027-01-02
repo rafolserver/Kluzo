@@ -13,8 +13,8 @@ Este arquivo é o **plano vivo** do Kluzo no GitHub. A especificação técnica 
 
 | Fase | Escopo | Branch / PR | Status |
 | :--- | :--- | :--- | :--- |
-| **Fase 0** | Bootstrap do fork, 100% offline, identidade, READMEs bilíngues e CI/Release | `phase-0-bootstrap` ([PR #1](https://github.com/rafolserver/Kluzo/pull/1)) | ✅ Concluída (aguardando merge) |
-| **Fase 1** | Busca instantânea + `:services:shizuku` + `:services:termux` | `phase-1-core-bridges` | ⏳ Pendente |
+| **Fase 0** | Bootstrap do fork, 100% offline, identidade, READMEs bilíngues e CI/Release | `phase-0-bootstrap` ([PR #1](https://github.com/rafolserver/Kluzo/pull/1)) | ✅ Concluída |
+| **Fase 1** | Busca instantânea + `:services:shizuku` + `:services:termux` | `phase-1-core-bridges` | ✅ Concluída (aguardando merge) |
 | **Fase 2** | Núcleo `:core:extensions`, QuickJS, segurança `.kpack` e auditoria SAF | `phase-2-extensions-core` | ⏳ Pendente |
 | **Fase 3** | Renderizador Compose v1 + comandos de busca + `settingsSchema` | `phase-3-dsl-and-commands` | ⏳ Pendente |
 | **Fase 4** | Extensões de referência (`agua.kpack` e `whatsapp_quick.kpack`) | `phase-4-reference-kpacks` | ⏳ Pendente |
@@ -48,16 +48,16 @@ Este arquivo é o **plano vivo** do Kluzo no GitHub. A especificação técnica 
 - [ ] **Ação do dono (quando quiser releases oficiais no Obtainium):** cadastrar os 4 secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `SIGNING_KEY_ALIAS` e `SIGNING_KEY_PASSWORD` em `Settings → Secrets and variables → Actions`.
 
 ### Fase 1 — Busca Rápida + Shizuku + Termux (`phase-1-core-bridges`)
-- [ ] Aplicar fix de latência na busca de apps (`services/search/.../SearchService.kt`): cache em memória (`StateFlow`) de custom labels/tags, emissão imediata de `appRepository.search(query, false)` sem travar no Room, e pré-normalização de `label`, `aliases` e `keywords` no `AppRepository`.
-- [ ] Criar módulo `:services:shizuku` e registrar em `settings.gradle.kts`:
+- [x] Aplicar fix de latência na busca de apps (`services/search/.../SearchService.kt`): cache em memória (`StateFlow`) de custom labels/tags, emissão imediata de `appRepository.search(query, false)` sem travar no Room, e pré-normalização de `label`, `aliases` e `keywords` no `AppRepository`.
+- [x] Criar módulo `:services:shizuku` e registrar em `settings.gradle.kts`:
   - Dependências apenas `dev.rikka.shizuku:api` e `dev.rikka.shizuku:provider`.
   - Permissão `moe.shizuku.manager.permission.API_V23` (sem servidor embutido, sem `AccessibilityService`, sem receiver exportado).
   - Superfície tipada (sem shell aberto): `startHiddenActivity(component, extras)`, `setPackageSuspended(packageName, suspended)` e `forceStopPackage(packageName)` com validação estrita e allowlist.
-- [ ] Criar módulo `:services:termux` e registrar em `settings.gradle.kts`:
+- [x] Criar módulo `:services:termux` e registrar em `settings.gradle.kts`:
   - Permissão `com.termux.permission.RUN_COMMAND` e `<queries>` explícita para `com.termux`.
   - Execução exclusiva de scripts nomeados em `/data/data/com.termux/files/home/.kluzo-scripts/<scriptName>` (regex `^[a-zA-Z0-9._-]+\.(sh|py)$`, sem `/`, sem `..`, argumentos em `EXTRA_ARGUMENTS`).
   - Retorno seguro via `PendingIntent.getBroadcast(..., FLAG_MUTABLE | FLAG_UPDATE_CURRENT)` explícito para `BroadcastReceiver` não exportado (`android:exported="false"`) + token aleatório *one-shot* (`executionToken`) + timeout + truncamento de `64 KB` em `stdout`/`stderr`.
-- [ ] Adicionar testes unitários (validação de nome de script, token one-shot/expiração, regex de `packageName`, busca sem bloqueio) e validar build + gate `aapt2` zero permissões de rede.
+- [x] Adicionar testes unitários (validação de nome de script, token one-shot/expiração, regex de `packageName`, busca sem bloqueio) e validar build + gate `aapt2` zero permissões de rede.
 
 ### Fase 2 — Núcleo `:core:extensions` e Segurança (`phase-2-extensions-core`)
 - [ ] Criar módulo `:core:extensions` e registrar em `settings.gradle.kts`.

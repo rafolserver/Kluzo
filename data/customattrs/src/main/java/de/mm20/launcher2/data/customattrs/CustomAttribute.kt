@@ -32,7 +32,7 @@ sealed interface CustomAttribute {
 }
 
 
-class CustomLabel(
+data class CustomLabel(
     val key: String,
     val label: String,
 ) : CustomAttribute {
