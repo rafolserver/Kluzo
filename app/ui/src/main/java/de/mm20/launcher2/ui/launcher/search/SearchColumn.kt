@@ -42,11 +42,13 @@ import de.mm20.launcher2.search.Contact
 import de.mm20.launcher2.search.File
 import de.mm20.launcher2.search.Location
 import de.mm20.launcher2.search.Website
+import de.mm20.launcher2.services.extensions.commands.ExtensionCommandResult
 import de.mm20.launcher2.ui.component.LauncherCard
 import de.mm20.launcher2.ui.launcher.search.apps.AppResults
 import de.mm20.launcher2.ui.launcher.search.calculator.CalculatorResults
 import de.mm20.launcher2.ui.launcher.search.calendar.CalendarResults
 import de.mm20.launcher2.ui.launcher.search.contacts.ContactResults
+import de.mm20.launcher2.ui.launcher.search.extensions.ExtensionCommandResults
 import de.mm20.launcher2.ui.launcher.search.favorites.SearchFavorites
 import de.mm20.launcher2.ui.launcher.search.favorites.SearchFavoritesVM
 import de.mm20.launcher2.ui.launcher.search.files.FileResults
@@ -100,6 +102,7 @@ fun SearchColumn(
     val events = viewModel.calendarResults
     val unitConverter = viewModel.unitConverterResults
     val calculator = viewModel.calculatorResults
+    val extensionCommands = viewModel.extensionCommandResults
     val wikipedia = viewModel.articleResults
     val locations = viewModel.locationResults
     val website = viewModel.websiteResults
@@ -211,6 +214,15 @@ fun SearchColumn(
                     // Empty item to maintain scroll position
                     item(key = "favorites") {
                     }
+                }
+
+                if (!isSearchEmpty) {
+                    ExtensionCommandResults(
+                        commands = extensionCommands,
+                        highlightedItem = bestMatch as? ExtensionCommandResult,
+                        reverse = reverse,
+                        onCommandClick = { viewModel.executeExtensionCommand(it) },
+                    )
                 }
 
                 if (isSearchEmpty && profiles.size > 1 && allAppsEnabled) {

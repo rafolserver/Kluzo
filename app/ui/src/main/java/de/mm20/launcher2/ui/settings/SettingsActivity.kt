@@ -69,6 +69,8 @@ import de.mm20.launcher2.ui.settings.debug.StringNormalizerTestRoute
 import de.mm20.launcher2.ui.settings.debug.StringNormalizerTestScreen
 import de.mm20.launcher2.ui.settings.easteregg.EasterEggSettingsRoute
 import de.mm20.launcher2.ui.settings.easteregg.EasterEggSettingsScreen
+import de.mm20.launcher2.ui.settings.extensions.ExtensionConfigRoute
+import de.mm20.launcher2.ui.settings.extensions.ExtensionSettingsScreen
 import de.mm20.launcher2.ui.settings.extensions.ExtensionsSettingsRoute
 import de.mm20.launcher2.ui.settings.extensions.ExtensionsSettingsScreen
 import de.mm20.launcher2.ui.settings.favorites.FavoritesSettingsRoute
@@ -286,6 +288,9 @@ class SettingsActivity : BaseActivity() {
             entry<ExtensionsSettingsRoute> {
                 ExtensionsSettingsScreen()
             }
+            entry<ExtensionConfigRoute> {
+                ExtensionSettingsScreen(it.extensionId)
+            }
             entry<AboutSettingsRoute> {
                 AboutSettingsScreen()
             }
@@ -422,6 +427,10 @@ class SettingsActivity : BaseActivity() {
             ROUTE_CRASH_REPORT if (intent.hasExtra(EXTRA_CRASH_REPORT_PATH)) -> {
                 CrashReportRoute(intent.getStringExtra(EXTRA_CRASH_REPORT_PATH)!!)
             }
+            ROUTE_EXTENSIONS -> ExtensionsSettingsRoute
+            ROUTE_EXTENSION_CONFIG if (intent.hasExtra(EXTRA_EXTENSION_ID)) -> {
+                ExtensionConfigRoute(intent.getStringExtra(EXTRA_EXTENSION_ID)!!)
+            }
 
             else -> null
         }
@@ -434,6 +443,9 @@ class SettingsActivity : BaseActivity() {
         const val ROUTE_SEARCH_ACTIONS = "settings/search/searchactions"
         const val ROUTE_HIDDEN_ITEMS = "settings/search/hiddenitems"
         const val ROUTE_CRASH_REPORT = "settings/debug/crashreport"
+        const val ROUTE_EXTENSIONS = "settings/extensions"
+        const val ROUTE_EXTENSION_CONFIG = "settings/extensions/config"
         const val EXTRA_CRASH_REPORT_PATH = "crash_report_path"
+        const val EXTRA_EXTENSION_ID = "extension_id"
     }
 }

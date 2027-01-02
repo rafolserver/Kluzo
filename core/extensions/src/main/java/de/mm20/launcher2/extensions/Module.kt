@@ -8,7 +8,9 @@ import de.mm20.launcher2.extensions.runtime.AndroidContactsBridge
 import de.mm20.launcher2.extensions.runtime.AndroidExtensionToastSink
 import de.mm20.launcher2.extensions.runtime.AndroidIntentBridge
 import de.mm20.launcher2.extensions.runtime.ExtensionBridgeBundle
+import de.mm20.launcher2.extensions.runtime.ExtensionNotificationsBridge
 import de.mm20.launcher2.extensions.runtime.ExtensionSandboxEngine
+import de.mm20.launcher2.extensions.runtime.NoOpNotificationsBridge
 import de.mm20.launcher2.extensions.security.AndroidSignatureChecker
 import de.mm20.launcher2.extensions.security.CapabilityGate
 import de.mm20.launcher2.extensions.security.ExtensionPolicyProvider
@@ -38,6 +40,7 @@ val extensionsModule = module {
     single {
         ExtensionBridgeBundle(
             toastSink = AndroidExtensionToastSink(androidContext()),
+            notifications = getOrNull<ExtensionNotificationsBridge>() ?: NoOpNotificationsBridge,
             contacts = AndroidContactsBridge(androidContext()),
             calendar = AndroidCalendarBridge(androidContext()),
             intent = AndroidIntentBridge(androidContext()),

@@ -40,6 +40,7 @@ import de.mm20.launcher2.ui.component.LargeMessage
 import de.mm20.launcher2.ui.component.preferences.Preference
 import de.mm20.launcher2.ui.component.preferences.PreferenceCategory
 import de.mm20.launcher2.ui.component.preferences.PreferenceScreen
+import de.mm20.launcher2.ui.locals.LocalBackStack
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -48,6 +49,7 @@ data object ExtensionsSettingsRoute : NavKey
 @Composable
 fun ExtensionsSettingsScreen() {
     val viewModel: ExtensionsSettingsScreenVM = viewModel()
+    val backStack = LocalBackStack.current
     val extensions by viewModel.extensions.collectAsState()
     val auditState by viewModel.auditState.collectAsState()
     val feedback by viewModel.feedback.collectAsState()
@@ -123,6 +125,7 @@ fun ExtensionsSettingsScreen() {
                             ExtensionListItem(
                                 record = record,
                                 onToggle = null,
+                                onConfigure = null,
                                 onInspect = { inspectingRecord = record },
                                 onReapprove = { viewModel.startReapproval(record.id) },
                                 onRemove = { pendingRemove = record },
@@ -138,6 +141,11 @@ fun ExtensionsSettingsScreen() {
                             ExtensionListItem(
                                 record = record,
                                 onToggle = { checked -> viewModel.setEnabled(record.id, checked) },
+                                onConfigure = if (record.manifest.settingsSchema.isNotEmpty()) {
+                                    { backStack.add(ExtensionConfigRoute(record.id)) }
+                                } else {
+                                    null
+                                },
                                 onInspect = { inspectingRecord = record },
                                 onReapprove = null,
                                 onRemove = { pendingRemove = record },
@@ -153,6 +161,11 @@ fun ExtensionsSettingsScreen() {
                             ExtensionListItem(
                                 record = record,
                                 onToggle = { checked -> viewModel.setEnabled(record.id, checked) },
+                                onConfigure = if (record.manifest.settingsSchema.isNotEmpty()) {
+                                    { backStack.add(ExtensionConfigRoute(record.id)) }
+                                } else {
+                                    null
+                                },
                                 onInspect = { inspectingRecord = record },
                                 onReapprove = null,
                                 onRemove = { pendingRemove = record },
@@ -268,6 +281,7 @@ fun ExtensionsSettingsScreen() {
 private fun ExtensionListItem(
     record: InstalledExtensionRecord,
     onToggle: ((Boolean) -> Unit)?,
+    onConfigure: (() -> Unit)?,
     onInspect: () -> Unit,
     onReapprove: (() -> Unit)?,
     onRemove: () -> Unit,
@@ -315,6 +329,11 @@ private fun ExtensionListItem(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        if (onConfigure != null) {
+                            TextButton(onClick = onConfigure) {
+                                Text(stringResource(R.string.extensions_configure_button))
+                            }
+                        }
                         if (onReapprove != null) {
                             TextButton(onClick = onReapprove) {
                                 Text(stringResource(R.string.extensions_reapprove_button))
@@ -334,7 +353,11 @@ private fun ExtensionListItem(
                 }
             },
             onClick = {
-                if (onReapprove != null) onReapprove() else onInspect()
+                when {
+                    onReapprove != null -> onReapprove()
+                    onConfigure != null -> onConfigure()
+                    else -> onInspect()
+                }
             },
             controls = if (onToggle != null) {
                 {

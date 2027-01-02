@@ -6,8 +6,10 @@ import android.content.Context
 import android.content.pm.LauncherApps
 import android.os.Build
 import androidx.core.content.getSystemService
-import de.mm20.launcher2.widgets.CalendarWidget
+import de.mm20.launcher2.extensions.storage.ExtensionRegistry
 import de.mm20.launcher2.widgets.AppsWidget
+import de.mm20.launcher2.widgets.CalendarWidget
+import de.mm20.launcher2.widgets.DynamicExtensionWidget
 import de.mm20.launcher2.widgets.MusicWidget
 import de.mm20.launcher2.widgets.NotesWidget
 import de.mm20.launcher2.widgets.WeatherWidget
@@ -23,6 +25,7 @@ import java.util.UUID
 class WidgetsService(
     private val context: Context,
     private val widgetRepository: WidgetRepository,
+    private val extensionRegistry: ExtensionRegistry? = null,
 ) {
     suspend fun getAppWidgetProviders(): List<AppWidgetProviderInfo> = withContext(Dispatchers.IO) {
         val appWidgetManager = AppWidgetManager.getInstance(context)
@@ -45,7 +48,22 @@ class WidgetsService(
     }
 
     fun getAvailableBuiltInWidgets(): Flow<List<BuiltInWidgetInfo>> {
-        return flowOf(getBuiltInWidgets())
+        val base = getBuiltInWidgets()
+        val registry = extensionRegistry ?: return flowOf(base)
+        return registry.extensions.map { records ->
+            val extensionWidgets = records
+                .filter { it.enabled && !it.needsReapproval && it.manifest.widget != null }
+                .mapNotNull { record ->
+                    val widgetDecl = record.manifest.widget ?: return@mapNotNull null
+                    BuiltInWidgetInfo(
+                        type = DynamicExtensionWidget.Type,
+                        label = widgetDecl.label,
+                        extensionId = record.id,
+                        defaultHeightDp = widgetDecl.defaultHeightDp,
+                    )
+                }
+            base + extensionWidgets
+        }
     }
 
     fun getBuiltInWidgets(): List<BuiltInWidgetInfo> {

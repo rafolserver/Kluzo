@@ -67,6 +67,12 @@ sealed class Widget {
                             ?: NotesWidgetConfig()
                     NotesWidget(entity.id, config)
                 }
+                DynamicExtensionWidget.Type -> {
+                    val config: DynamicExtensionWidgetConfig =
+                        Json.decodeFromStringOrNull(entity.config?.takeIf { it.isNotBlank() })
+                            ?: return null
+                    DynamicExtensionWidget(entity.id, config)
+                }
 
                 else -> null
             }

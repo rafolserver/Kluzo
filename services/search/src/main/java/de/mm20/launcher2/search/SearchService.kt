@@ -10,6 +10,8 @@ import de.mm20.launcher2.search.data.Calculator
 import de.mm20.launcher2.search.data.UnitConverter
 import de.mm20.launcher2.searchactions.SearchActionService
 import de.mm20.launcher2.searchactions.actions.SearchAction
+import de.mm20.launcher2.services.extensions.commands.ExtensionCommandRepository
+import de.mm20.launcher2.services.extensions.commands.ExtensionCommandResult
 import de.mm20.launcher2.unitconverter.UnitConverterRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -52,6 +54,7 @@ internal class SearchServiceImpl private constructor(
     private val searchActionService: SearchActionService,
     private val customAttributesRepository: CustomAttributesRepository,
     private val profilesProvider: () -> Flow<List<Profile>>,
+    private val extensionCommandRepository: ExtensionCommandRepository?,
     @Suppress("UNUSED_PARAMETER") marker: Unit,
 ) : SearchService {
 
@@ -69,6 +72,7 @@ internal class SearchServiceImpl private constructor(
         searchActionService: SearchActionService,
         customAttributesRepository: CustomAttributesRepository,
         profileManager: ProfileManager,
+        extensionCommandRepository: ExtensionCommandRepository? = null,
     ) : this(
         appRepository = appRepository,
         appShortcutRepository = appShortcutRepository,
@@ -83,6 +87,7 @@ internal class SearchServiceImpl private constructor(
         searchActionService = searchActionService,
         customAttributesRepository = customAttributesRepository,
         profilesProvider = { profileManager.profiles },
+        extensionCommandRepository = extensionCommandRepository,
         marker = Unit,
     )
 
@@ -101,6 +106,7 @@ internal class SearchServiceImpl private constructor(
             searchActionService: SearchActionService,
             customAttributesRepository: CustomAttributesRepository,
             profilesProvider: () -> Flow<List<Profile>>,
+            extensionCommandRepository: ExtensionCommandRepository? = null,
         ): SearchServiceImpl = SearchServiceImpl(
             appRepository = appRepository,
             appShortcutRepository = appShortcutRepository,
@@ -115,6 +121,7 @@ internal class SearchServiceImpl private constructor(
             searchActionService = searchActionService,
             customAttributesRepository = customAttributesRepository,
             profilesProvider = profilesProvider,
+            extensionCommandRepository = extensionCommandRepository,
             marker = Unit,
         )
     }
@@ -191,6 +198,16 @@ internal class SearchServiceImpl private constructor(
                             it.copy(searchActions = r)
                         }
                     }
+            }
+            if (extensionCommandRepository != null) {
+                launch {
+                    extensionCommandRepository.search(query)
+                        .collectLatest { r ->
+                            results.update {
+                                it.copy(extensionCommands = r)
+                            }
+                        }
+                }
             }
             if (filters.apps) {
                 launch {
@@ -372,6 +389,7 @@ data class SearchResults(
     val wikipedia: List<Article>? = null,
     val locations: List<Location>? = null,
     val searchActions: List<SearchAction>? = null,
+    val extensionCommands: List<ExtensionCommandResult>? = null,
 )
 
 data class AllAppsResults(
@@ -382,6 +400,7 @@ data class AllAppsResults(
 
 fun SearchResults.toList(): List<Searchable> {
     return listOfNotNull(
+        extensionCommands,
         apps,
         shortcuts,
         contacts,

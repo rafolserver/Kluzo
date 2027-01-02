@@ -69,6 +69,8 @@ import de.mm20.launcher2.widgets.AppWidget
 import de.mm20.launcher2.widgets.AppWidgetConfig
 import de.mm20.launcher2.widgets.AppsWidget
 import de.mm20.launcher2.widgets.CalendarWidget
+import de.mm20.launcher2.widgets.DynamicExtensionWidget
+import de.mm20.launcher2.widgets.DynamicExtensionWidgetConfig
 import de.mm20.launcher2.widgets.MusicWidget
 import de.mm20.launcher2.widgets.NotesWidget
 import de.mm20.launcher2.widgets.WeatherWidget
@@ -386,6 +388,17 @@ fun WidgetPickerSheet(
                                     MusicWidget.Type -> MusicWidget(id)
                                     AppsWidget.Type -> AppsWidget(id)
                                     NotesWidget.Type -> NotesWidget(id)
+                                    DynamicExtensionWidget.Type -> {
+                                        val extensionId = it.extensionId ?: return@clickable
+                                        DynamicExtensionWidget(
+                                            id = id,
+                                            config = DynamicExtensionWidgetConfig(
+                                                extensionId = extensionId,
+                                                label = it.label,
+                                                heightDp = it.defaultHeightDp ?: 168,
+                                            ),
+                                        )
+                                    }
                                     else -> return@clickable
                                 }
                                 onWidgetSelected(widget)
@@ -404,6 +417,7 @@ fun WidgetPickerSheet(
                                         MusicWidget.Type -> R.drawable.music_note_24px
                                         AppsWidget.Type -> R.drawable.apps_24px
                                         NotesWidget.Type -> R.drawable.sticky_note_2_24px
+                                        DynamicExtensionWidget.Type -> R.drawable.extension_24px
                                         else -> R.drawable.widgets_24px
                                     }
                                 ),

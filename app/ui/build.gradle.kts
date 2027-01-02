@@ -107,6 +107,7 @@ dependencies {
     implementation(libs.koin.androidxcompose)
 
     implementation(libs.coil.core)
+    implementation(libs.coil.svg)
     implementation(libs.coil.compose)
 
     implementation(libs.smartspacer) {
@@ -156,4 +157,5 @@ dependencies {
     implementation(project(":services:feed"))
     implementation(project(":core:devicepose"))
     implementation(project(":core:extensions"))
+    implementation(project(":services:extensions"))
 }
